@@ -1,0 +1,15 @@
+{
+  "name": "Barber Pro",
+  "short_name": "Barber Pro",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#030604",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./barber.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
