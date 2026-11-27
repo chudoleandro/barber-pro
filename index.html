@@ -2,8 +2,11 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>BarberPro | Terminal Premium da Barbearia</title>
+  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +38,7 @@
         radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.11), transparent 46%),
         radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.07), transparent 40%);
       color: #F8FAFC;
+      width: 100vw;
       min-height: 100dvh;
       max-width: 100vw;
       overflow-x: hidden;
@@ -161,11 +165,11 @@
     }
   </style>
 </head>
-<body class="flex flex-col min-h-dvh w-full overflow-x-hidden">
+<body class="flex flex-col min-h-dvh w-screen overflow-x-hidden">
 
-  <!-- TOPBAR PREMIUM SEM MENU LATERAL -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/70 bg-[#060911]/85 backdrop-blur-md shrink-0">
-    <div class="max-w-7xl mx-auto w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+  <!-- TOPBAR PREMIUM SEM MENU LATERAL (TELA INTEIRA) -->
+  <header class="sticky top-0 z-30 w-full border-b border-slate-800/70 bg-[#060911]/85 backdrop-blur-md shrink-0">
+    <div class="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <button type="button" onclick="switchTab('inicio')" class="flex items-center gap-2.5 min-w-0 text-left group">
         <div class="w-9 h-9 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center overflow-hidden shrink-0">
           <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-cover" />
@@ -213,6 +217,9 @@
         <button onclick="openQuickWalkInModal()" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
           + Agendar
         </button>
+        <button type="button" onclick="toggleFullscreenApp()" title="Tela Inteira" class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 hover:text-accent transition">
+          ⛶
+        </button>
         <label class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 cursor-pointer">
           <input type="checkbox" id="soundAlertToggle" checked onchange="toggleSoundAlert(this.checked)" class="accent-emerald-400 w-3.5 h-3.5" />
           <span>🔊</span>
@@ -221,8 +228,8 @@
     </div>
   </header>
 
-  <div id="liveEventBanner" class="hidden bg-emerald-500/12 border-b border-emerald-500/30 text-emerald-200 px-4 py-2 text-xs font-medium">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+  <div id="liveEventBanner" class="hidden w-full bg-emerald-500/12 border-b border-emerald-500/30 text-emerald-200 px-4 py-2 text-xs font-medium">
+    <div class="w-full flex items-center justify-between gap-2">
       <span id="liveEventText" class="truncate">Novo agendamento recebido</span>
       <button onclick="document.getElementById('liveEventBanner').classList.add('hidden')" class="text-emerald-300 hover:text-white shrink-0">✕</button>
     </div>
@@ -230,14 +237,14 @@
 
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-32px)]"></div>
 
-  <main class="max-w-7xl w-full mx-auto flex-1 px-4 py-4 min-w-0 overflow-x-hidden">
+  <main class="w-full flex-1 px-4 py-4 min-w-0 overflow-x-hidden flex flex-col">
 
     <!-- =========================================================
-         TELA 0: INÍCIO PREMIUM (CAPA AO FUNDO + LOGO NO MEIO)
+         TELA 0: INÍCIO PREMIUM (TELA INTEIRA + CAPA AO FUNDO + LOGO NO MEIO)
     ========================================================= -->
-    <section id="tab-inicio" class="tab-section animate-fade min-h-[calc(100dvh-112px)] flex flex-col justify-center items-center py-4">
-      <div class="w-full max-w-5xl space-y-5">
-        <div class="card-panel p-7 sm:p-10 flex flex-col items-center text-center space-y-4 relative overflow-hidden">
+    <section id="tab-inicio" class="tab-section animate-fade flex-1 w-full min-h-[calc(100dvh-96px)] flex flex-col justify-between gap-4">
+      <div class="w-full flex-1 space-y-4 flex flex-col justify-between">
+        <div class="card-panel w-full flex-1 p-7 sm:p-10 flex flex-col justify-center items-center text-center space-y-4 relative overflow-hidden">
           <img id="homeCoverBgImg" src="" alt="Capa da Barbearia" class="hidden absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" />
           <div id="homeCoverOverlay" class="hidden absolute inset-0 bg-gradient-to-b from-[#060911]/75 via-[#060911]/70 to-[#060911]/90 backdrop-blur-[1px] z-0 pointer-events-none"></div>
 
@@ -247,32 +254,32 @@
               <span id="homeCenterDefaultLogo" class="text-accent font-extrabold text-4xl tracking-tight">BP</span>
             </div>
 
-            <div class="space-y-1.5 max-w-lg">
+            <div class="space-y-1.5 w-full">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold uppercase tracking-wider text-accent">
                 <span class="w-1.5 h-1.5 rounded-full bg-accent"></span> Estúdio Operacional
               </span>
-              <h1 id="homeCenterBrandName" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow">BARBER PRO</h1>
+              <h1 id="homeCenterBrandName" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow">BARBER PRO</h1>
               <p id="homeCenterBrandSlogan" class="text-xs sm:text-sm text-slate-300">Gestão em Tempo Real • Selecione um módulo para começar</p>
             </div>
 
-            <div class="w-full grid grid-cols-3 gap-2.5 sm:gap-3.5 pt-2 max-w-xl">
-              <div class="box-inset p-3 text-center">
+            <div class="w-full grid grid-cols-3 gap-2.5 sm:gap-4 pt-2">
+              <div class="box-inset p-3.5 text-center">
                 <span class="text-[11px] text-slate-400 block">Agenda Hoje</span>
-                <span id="homeTodayScheduledCount" class="text-lg sm:text-xl font-extrabold text-white font-mono-num">0</span>
+                <span id="homeTodayScheduledCount" class="text-lg sm:text-2xl font-extrabold text-white font-mono-num">0</span>
               </div>
-              <div class="box-inset p-3 text-center">
+              <div class="box-inset p-3.5 text-center">
                 <span class="text-[11px] text-slate-400 block">Planos Mensais</span>
-                <span id="homeMonthlyPlansCount" class="text-lg sm:text-xl font-extrabold text-blue-400 font-mono-num">0</span>
+                <span id="homeMonthlyPlansCount" class="text-lg sm:text-2xl font-extrabold text-blue-400 font-mono-num">0</span>
               </div>
-              <div class="box-inset p-3 text-center">
+              <div class="box-inset p-3.5 text-center">
                 <span class="text-[11px] text-slate-400 block">Comandas PDV</span>
-                <span id="homeOpenComandasCount" class="text-lg sm:text-xl font-extrabold text-accent font-mono-num">0</span>
+                <span id="homeOpenComandasCount" class="text-lg sm:text-2xl font-extrabold text-accent font-mono-num">0</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 shrink-0">
           <button type="button" onclick="switchTab('agendamento')" class="card-panel card-interactive p-4 text-left space-y-1.5 group">
             <div class="flex items-center justify-between">
               <span class="w-9 h-9 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center text-lg">📅</span>
@@ -324,7 +331,7 @@
     <!-- =========================================================
          ABA 1: AGENDAMENTO (SOMENTE OS AGENDAMENTOS FEITOS)
     ========================================================= -->
-    <section id="tab-agendamento" class="tab-section hidden animate-fade space-y-3.5">
+    <section id="tab-agendamento" class="tab-section hidden animate-fade space-y-3.5 w-full">
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
           <input type="date" id="centralDateFilter" class="input-field !w-auto font-mono-num" onchange="renderAgendamentoTab()" />
@@ -352,13 +359,13 @@
         </div>
       </div>
 
-      <div id="centralAppointmentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[calc(100dvh-180px)] overflow-y-auto pr-0.5"></div>
+      <div id="centralAppointmentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[calc(100dvh-165px)] overflow-y-auto pr-0.5"></div>
     </section>
 
     <!-- =========================================================
          ABA 2: CLIENTES & PLANOS MENSAIS
     ========================================================= -->
-    <section id="tab-clientes" class="tab-section hidden animate-fade space-y-3.5">
+    <section id="tab-clientes" class="tab-section hidden animate-fade space-y-3.5 w-full">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="card-panel p-3.5">
           <p class="text-xs text-slate-400">Total de Clientes</p>
@@ -473,7 +480,7 @@
             </select>
           </div>
 
-          <div id="clientsListContainer" class="space-y-2.5 max-h-[calc(100dvh-250px)] overflow-y-auto pr-0.5"></div>
+          <div id="clientsListContainer" class="space-y-2.5 max-h-[calc(100dvh-235px)] overflow-y-auto pr-0.5"></div>
         </div>
       </div>
     </section>
@@ -481,7 +488,7 @@
     <!-- =========================================================
          ABA 3: PDV — COMANDAS SEPARADAS POR AGENDAMENTO / BARBEIRO
     ========================================================= -->
-    <section id="tab-pdv" class="tab-section hidden animate-fade space-y-3.5">
+    <section id="tab-pdv" class="tab-section hidden animate-fade space-y-3.5 w-full">
       <div class="flex flex-wrap items-center justify-between gap-2 card-panel p-3.5">
         <div>
           <h3 class="text-sm font-bold text-white">Comandas Abertas no PDV (<span id="pdvOpenCountLabel" class="font-mono-num text-accent">0</span>)</h3>
@@ -498,7 +505,7 @@
     <!-- =========================================================
          ABA 4: CAIXA & COMISSÕES (DETALHADO)
     ========================================================= -->
-    <section id="tab-admin" class="tab-section hidden animate-fade space-y-3.5">
+    <section id="tab-admin" class="tab-section hidden animate-fade space-y-3.5 w-full">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="card-panel p-3.5">
           <p class="text-xs text-slate-400">Faturamento Hoje</p>
@@ -578,7 +585,7 @@
     <!-- =========================================================
          ABA 5: CONFIGURAÇÕES (SUBMENUS DETALHADOS + PLANOS MENSAIS)
     ========================================================= -->
-    <section id="tab-config" class="tab-section hidden animate-fade space-y-3">
+    <section id="tab-config" class="tab-section hidden animate-fade space-y-3 w-full">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5" id="configSubmenuNav">
           <button onclick="switchConfigSubmenu('servicos')" data-sub="servicos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Serviços</button>
@@ -1014,6 +1021,14 @@
   </div>
 
   <script>
+    function toggleFullscreenApp() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
     const STORAGE_KEY = 'barberpro_realtime_shop_v18';
     const CHANNEL_NAME = 'barberpro_live_channel_v18';
     const broadcast = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
