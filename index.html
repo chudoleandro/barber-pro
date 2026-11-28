@@ -1251,31 +1251,46 @@
     }
 
     function saveState(notifyLive = true, eventMsg = '') {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      updateSyncClock();
-      updatePdvComandasBadge();
-      updateClientsBadge();
-      renderHomeScreen();
+  const cleanState = sanitizeForFirestore(appState);
+  const serialized = JSON.stringify(cleanState);
 
-      const cleanState = sanitizeForFirestore(appState);
+  localStorage.setItem(STORAGE_KEY, serialized);
+  updateSyncClock();
+  updatePdvComandasBadge();
+  updateClientsBadge();
+  renderHomeScreen();
 
-      setDoc(firestoreDocRef, {
-        state: cleanState,
-        atualizadoEm: serverTimestamp(),
-        ultimoEvento: eventMsg || ''
-      }, { merge: true })
-        .then(() => {
-          console.log("✅ Salvo no Firestore com sucesso! Total clientes:", cleanState.clients?.length || 0);
-        })
-        .catch((err) => {
-          console.error("❌ Erro ao salvar no Firestore:", err);
-          showToast("Erro ao salvar no banco online", "error");
-        });
+  const approxBytes = new Blob([serialized]).size;
+  if (approxBytes > 950 * 1024) {
+    console.warn(`⚠️ Tamanho do estado próximo/acima do limite do Firestore (${(approxBytes / 1024).toFixed(1)} KB).`);
+  }
 
-      if (notifyLive && broadcast) {
-        broadcast.postMessage({ type: 'state_updated', message: eventMsg, ts: Date.now() });
+  setDoc(firestoreDocRef, {
+    state: cleanState,
+    atualizadoEm: serverTimestamp(),
+    ultimoEvento: eventMsg || ''
+  }, { merge: true })
+    .then(() => {
+      console.log("✅ Salvo no Firestore com sucesso! Total clientes:", cleanState.clients?.length || 0);
+    })
+    .catch((err) => {
+      console.error("❌ Erro ao salvar no Firestore:", err);
+      const isTooLarge =
+        String(err?.code || '').includes('invalid-argument') ||
+        String(err?.code || '').includes('resource-exhausted') ||
+        String(err?.message || '').toLowerCase().includes('exceeds the maximum allowed size');
+
+      if (isTooLarge) {
+        showToast("Capa ou dados grandes demais para o banco (limite de 1 MB). Use uma capa menor.", "error");
+      } else {
+        showToast("Erro ao salvar no banco online", "error");
       }
-    }
+    });
+
+  if (notifyLive && broadcast) {
+    broadcast.postMessage({ type: 'state_updated', message: eventMsg, ts: Date.now() });
+  }
+}
 
     function updateClientsBadge() {
       const badge = document.getElementById('topClientsCount');
@@ -2812,72 +2827,183 @@
     }
 
     function finalizeComandaSale(cmdId, sendWhatsApp) {
-      const idx = (appState.comandas || []).findIndex(c => c.id === cmdId);
-      if (idx === -1) return;
-      const cmd = appState.comandas[idx];
+  const idx = (appState.comandas || []).findIndex(c => c.id === cmdId);
+  if (idx === -1) return;
+  const cmd = appState.comandas[idx];
 
-      if (!cmd.items || cmd.items.length === 0) {
-        showToast('Adicione um item à comanda', 'error');
-        return;
-      }
+  if (!cmd.items || cmd.items.length === 0) {
+    showToast('Adicione um item à comanda', 'error');
+    return;
+  }
 
-      const clientName = (cmd.clientName || '').trim() || 'Cliente Balcão';
-      const barber = appState.barbers.find(b => b.id === cmd.barberId) || { id: cmd.barberId || '', name: cmd.barberName || '-' };
-      const totals = calculateComandaTotals(cmd);
-      const matchedClient = findClientByIdOrName(cmd.clientId, clientName);
+  const clientName = (cmd.clientName || '').trim() || 'Cliente Balcão';
+  const barber = appState.barbers.find(b => b.id === cmd.barberId) || { id: cmd.barberId || '', name: cmd.barberName || '-' };
+  const totals = calculateComandaTotals(cmd);
+  const matchedClient = findClientByIdOrName(cmd.clientId, clientName);
 
-      if (matchedClient && totals.planCutWillBeUsed) {
-        const currentRem = Number(matchedClient.cutsRemaining ?? (matchedClient.cutsTotal ?? 0));
-        matchedClient.cutsRemaining = Math.max(0, currentRem - 1);
-      }
+  if (matchedClient && totals.planCutWillBeUsed) {
+    const currentRem = Number(matchedClient.cutsRemaining ?? (matchedClient.cutsTotal ?? 0));
+    matchedClient.cutsRemaining = Math.max(0, currentRem - 1);
+  }
 
-      cmd.items.forEach(item => {
-        if (item.type === 'product') {
-          const prd = appState.products.find(p => p.id === item.refId);
-          if (prd) prd.stock = Math.max(0, prd.stock - item.qty);
-        }
-      });
+  cmd.items.forEach(item => {
+    if (item.type === 'product') {
+      const prd = appState.products.find(p => p.id === item.refId);
+      if (prd) prd.stock = Math.max(0, prd.stock - item.qty);
+    }
+  });
 
-      const now = new Date();
-      appState.sales.unshift({
-        id: 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-        date: getTodayStr(),
-        time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+  // Marca o agendamento correspondente como concluído para liberar a avaliação no app do cliente
+  const todayStr = getTodayStr();
+  const cmdPhoneDigits = String(cmd.clientPhone || matchedClient?.phone || '').replace(/\D/g, '');
+  const clientNameNorm = clientName.toLowerCase();
+  const serviceNames = cmd.items.filter(i => i.type !== 'product').map(i => i.name).join(', ');
+
+  let matchedApt = null;
+  if (Array.isArray(appState.appointments)) {
+    matchedApt = appState.appointments.find(a => {
+      if (!a || a.status === 'cancelado' || a.status === 'cancelled') return false;
+      if (cmd.appointmentId && a.id === cmd.appointmentId) return true;
+      const aptPhoneDigits = String(a.clientPhone || '').replace(/\D/g, '');
+      const samePhone = cmdPhoneDigits && aptPhoneDigits && (aptPhoneDigits.endsWith(cmdPhoneDigits) || cmdPhoneDigits.endsWith(aptPhoneDigits));
+      const sameName = String(a.clientName || '').trim().toLowerCase() === clientNameNorm;
+      const sameBarber = !barber.id || !a.barberId || a.barberId === barber.id;
+      return (samePhone || sameName) && sameBarber && (!a.date || a.date === todayStr);
+    });
+
+    if (matchedApt) {
+      matchedApt.status = 'concluido';
+      matchedApt.reviewed = false;
+      matchedApt.completedAt = new Date().toISOString();
+    } else if (clientNameNorm !== 'cliente balcão' || cmdPhoneDigits) {
+      const nowTime = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+      matchedApt = {
+        id: 'apt-cmd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         clientName,
+        clientPhone: cmd.clientPhone || matchedClient?.phone || '',
         barberId: barber.id,
         barberName: barber.name,
-        items: structuredClone(cmd.items),
-        paymentMethod: totals.method,
-        total: totals.total,
-        netTotal: totals.netTotal,
-        commissionEarned: totals.commissionEarned
-      });
-
-      appState.comandas.splice(idx, 1);
-      const cutMsg = matchedClient && totals.planCutWillBeUsed
-        ? ` • 1 corte descontado (${matchedClient.cutsRemaining} restantes)`
-        : '';
-      saveState(true, `Venda finalizada: ${clientName} (${formatBRL(totals.total)})${cutMsg}`);
-
-      if (sendWhatsApp) {
-        const itemsText = cmd.items.map(i => `${i.qty}x ${i.name}`).join(', ');
-        const msg = compileTemplate(appState.settings.tplReceipt, {
-          cliente: clientName,
-          itens: itemsText,
-          pagamento: totals.method,
-          valor: formatBRL(totals.total),
-          barbeiro: barber.name,
-          barbearia: appState.settings.shopName
-        });
-        const phoneClean = (cmd.clientPhone || '').replace(/\D/g, '');
-        const targetWa = phoneClean ? (phoneClean.startsWith('55') ? phoneClean : '55' + phoneClean) : '';
-        window.open(targetWa ? `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-      }
-
-      renderPDVTab();
-      if (currentTab === 'clientes') renderClientsTab();
-      showToast(matchedClient && totals.planCutWillBeUsed ? `1 corte descontado de ${matchedClient.name}` : 'Comanda finalizada');
+        serviceName: serviceNames || cmd.items[0].name,
+        price: totals.total,
+        date: todayStr,
+        time: nowTime,
+        status: 'concluido',
+        reviewed: false,
+        completedAt: new Date().toISOString(),
+        source: 'comanda-pdv'
+      };
+      appState.appointments.push(matchedApt);
     }
+  }
+
+  const now = new Date();
+  appState.sales.unshift({
+    id: 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+    date: todayStr,
+    time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+    clientName,
+    clientPhone: cmd.clientPhone || matchedClient?.phone || matchedApt?.clientPhone || '',
+    barberId: barber.id,
+    barberName: barber.name,
+    items: structuredClone(cmd.items),
+    paymentMethod: totals.method,
+    total: totals.total,
+    netTotal: totals.netTotal,
+    commissionEarned: totals.commissionEarned
+  });
+
+  appState.comandas.splice(idx, 1);
+  const cutMsg = matchedClient && totals.planCutWillBeUsed
+    ? ` • 1 corte descontado (${matchedClient.cutsRemaining} restantes)`
+    : '';
+  saveState(true, `Venda finalizada: ${clientName} (${formatBRL(totals.total)})${cutMsg}`);
+
+  if (sendWhatsApp) {
+    const itemsText = cmd.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+    const msg = compileTemplate(appState.settings.tplReceipt, {
+      cliente: clientName,
+      itens: itemsText,
+      pagamento: totals.method,
+      valor: formatBRL(totals.total),
+      barbeiro: barber.name,
+      barbearia: appState.settings.shopName
+    });
+    const phoneClean = (cmd.clientPhone || matchedClient?.phone || matchedApt?.clientPhone || '').replace(/\D/g, '');
+    const targetWa = phoneClean ? (phoneClean.startsWith('55') ? phoneClean : '55' + phoneClean) : '';
+    window.open(targetWa ? `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  renderPDVTab();
+  if (currentTab === 'clientes') renderClientsTab();
+  showToast(matchedClient && totals.planCutWillBeUsed ? `1 corte descontado de ${matchedClient.name}` : 'Comanda finalizada • Avaliação liberada ao cliente');
+}
+
+    function playReviewAlertSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    const now = ctx.currentTime;
+
+    // Primeiro toque
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(880, now);
+    gain1.gain.setValueAtTime(0.001, now);
+    gain1.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.19);
+
+    // Segundo toque (confirmação)
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(1174.66, now + 0.22);
+    gain2.gain.setValueAtTime(0.001, now + 0.22);
+    gain2.gain.exponentialRampToValueAtTime(0.2, now + 0.24);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.22);
+    osc2.stop(now + 0.46);
+
+    setTimeout(() => {
+      ctx.close().catch(() => {});
+    }, 600);
+  } catch (_) {}
+}
+
+function triggerBrowserNotificationIfPossible(apt) {
+  if (!apt || !apt.id) return;
+  const lastNotified = localStorage.getItem(NOTIFIED_APT_KEY);
+  if (lastNotified === apt.id) return;
+  localStorage.setItem(NOTIFIED_APT_KEY, apt.id);
+
+  const shopName = appState.settings?.shopName || 'BARBER PRO';
+  const bodyText = `Seu atendimento de ${apt.serviceName} com ${apt.barberName} foi finalizado. Toque para avaliar!`;
+
+  playReviewAlertSound();
+  showToast('Atendimento finalizado! Avalie como foi o atendimento.');
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      new Notification(`${shopName} — Atendimento finalizado`, {
+        body: bodyText
+      });
+    } catch (_) {}
+  } else if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
 
     // CAIXA & COMISSÕES
     function renderAdminDashboard() {
@@ -3291,33 +3417,81 @@
       renderSettingsForm();
     }
 
-    function handleCoverUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        showToast('Tamanho máximo de 3MB para capa', 'error');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        appState.settings.coverDataUrl = e.target.result;
-        saveState(true);
-        applyThemeAndBrand();
-        renderSettingsForm();
-        showToast('Capa atualizada');
-      };
-      reader.readAsDataURL(file);
-    }
+    function compressCoverImage(dataUrl, maxWidth = 1100, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = function() {
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
 
-    function removeUploadedCover() {
-      appState.settings.coverDataUrl = '';
-      const input = document.getElementById('cfgCoverFileInput');
-      if (input) input.value = '';
-      saveState(true);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = function() {
+      reject(new Error('Falha ao decodificar imagem de capa'));
+    };
+    img.src = dataUrl;
+  });
+}
+
+function handleCoverUpload(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('Tamanho máximo de 5MB para capa', 'error');
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const rawDataUrl = e.target.result;
+      const compressedCover = await compressCoverImage(rawDataUrl, 1100, 0.72);
+
+      appState.settings = {
+        ...(appState.settings || {}),
+        coverDataUrl: compressedCover
+      };
+
+      saveState(true, 'Capa atualizada');
       applyThemeAndBrand();
       renderSettingsForm();
-      showToast('Capa removida');
+      showToast('Capa atualizada');
+    } catch (err) {
+      console.error('Erro ao processar capa:', err);
+      showToast('Erro ao processar a capa', 'error');
+    } finally {
+      event.target.value = '';
     }
+  };
+  reader.onerror = function() {
+    showToast('Erro ao ler arquivo de capa', 'error');
+    event.target.value = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeUploadedCover() {
+  appState.settings = {
+    ...(appState.settings || {}),
+    coverDataUrl: ''
+  };
+  const input = document.getElementById('cfgCoverFileInput');
+  if (input) input.value = '';
+  saveState(true, 'Capa removida');
+  applyThemeAndBrand();
+  renderSettingsForm();
+  showToast('Capa removida');
+}
 
     function renderCfgServicesList() {
       document.getElementById('cfgServicesList').innerHTML = appState.services.map(s => {
