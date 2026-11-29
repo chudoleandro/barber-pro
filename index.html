@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00FF9C" />
   <title>BarberPro | Terminal Premium da Barbearia</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -164,6 +165,43 @@
 </head>
 <body class="flex flex-col min-h-dvh w-full overflow-x-hidden">
 
+  <!-- TELA DE LOGIN MULTI-BARBEARIAS -->
+  <div id="authGateScreen" class="fixed inset-0 z-50 bg-[#060911] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card-panel max-w-md w-full p-6 sm:p-7 space-y-5 border border-slate-800/90 shadow-2xl">
+      <div class="text-center space-y-2">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-900 border border-emerald-400/40 flex items-center justify-center overflow-hidden shadow-lg">
+          <img
+            src="barber.png"
+            alt="Logo Barber Pro"
+            class="w-full h-full object-cover"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          />
+          <span class="hidden text-accent font-extrabold text-2xl tracking-tight">BP</span>
+        </div>
+        <h1 class="text-xl font-extrabold text-white tracking-tight">BARBER PRO</h1>
+        <p class="text-xs text-slate-400">Sistema Inteligente de Gestão.</p>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">E-mail de Acesso *</label>
+          <input type="email" id="authEmailInput" required autocomplete="email" placeholder="seuemail@barbearia.com" class="input-field" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Senha *</label>
+          <input type="password" id="authPasswordInput" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="input-field" />
+        </div>
+
+        <p id="authErrorMsg" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2"></p>
+
+        <button type="submit" id="authSubmitBtn" class="btn-accent w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold">
+          Acessar Meu Sistema
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- TOPBAR PREMIUM SEM MENU LATERAL -->
   <header class="sticky top-0 z-30 border-b border-slate-800/70 bg-[#060911]/85 backdrop-blur-md shrink-0">
     <div class="max-w-7xl mx-auto w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
@@ -175,8 +213,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span id="headerBrandName" class="text-sm font-extrabold tracking-tight text-white truncate group-hover:text-accent transition">BARBER PRO</span>
-            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-accent border border-emerald-500/20">
-              <span class="w-1.5 h-1.5 rounded-full bg-accent"></span> Ao Vivo
+            <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-accent border border-emerald-500/20">
+              <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-accent"></span> <span id="syncStatusLabel">Ao Vivo</span>
             </span>
             <span id="pinStatusBadge" class="hidden text-[10px] font-semibold text-amber-300">• PIN</span>
           </div>
@@ -186,38 +224,41 @@
 
       <!-- PILLS DE NAVEGAÇÃO NO TOPO -->
       <nav id="topNavPills" class="flex items-center gap-1 bg-slate-900/80 border border-slate-800/80 p-1 rounded-xl overflow-x-auto max-w-full">
-        <button onclick="switchTab('inicio')" data-tab="inicio" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+        <button type="button" onclick="switchTab('inicio')" data-tab="inicio" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           🏠 Início
         </button>
-        <button onclick="switchTab('agendamento')" data-tab="agendamento" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+        <button type="button" onclick="switchTab('agendamento')" data-tab="agendamento" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           📅 Agenda
         </button>
-        <button onclick="switchTab('clientes')" data-tab="clientes" class="nav-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+        <button type="button" onclick="switchTab('clientes')" data-tab="clientes" class="nav-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           <span>👥 Clientes</span>
           <span id="topClientsCount" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono-num bg-slate-950 text-accent">0</span>
         </button>
-        <button onclick="switchTab('pdv')" data-tab="pdv" class="nav-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+        <button type="button" onclick="switchTab('pdv')" data-tab="pdv" class="nav-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           <span>💳 PDV</span>
           <span id="topPdvComandasCount" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono-num bg-slate-950 text-accent">0</span>
         </button>
-        <button onclick="switchTab('admin')" data-tab="admin" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+        <button type="button" onclick="switchTab('admin')" data-tab="admin" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           📊 Caixa
         </button>
-        <button onclick="switchTab('config')" data-tab="config" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+        <button type="button" onclick="switchTab('config')" data-tab="config" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           ⚙️ Ajustes
         </button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
         <span id="lastSyncClock" class="hidden md:inline font-mono-num text-xs text-slate-400">--:--:--</span>
-        <button id="lockSessionBtn" onclick="lockAdminSession()" class="hidden text-xs text-amber-300 hover:underline">🔒</button>
-        <button onclick="openQuickWalkInModal()" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
+        <button type="button" id="lockSessionBtn" onclick="lockAdminSession()" class="hidden text-xs text-amber-300 hover:underline">🔒</button>
+        <button type="button" onclick="openQuickWalkInModal()" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
           + Agendar
         </button>
         <label class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 cursor-pointer">
           <input type="checkbox" id="soundAlertToggle" checked onchange="toggleSoundAlert(this.checked)" class="accent-emerald-400 w-3.5 h-3.5" />
           <span>🔊</span>
         </label>
+        <button type="button" id="logoutAccountBtn" onclick="logoutShopAccount()" title="Sair da conta da barbearia" class="px-2.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-xs font-semibold text-red-300 transition">
+          Sair
+        </button>
       </div>
     </div>
   </header>
@@ -225,7 +266,7 @@
   <div id="liveEventBanner" class="hidden bg-emerald-500/12 border-b border-emerald-500/30 text-emerald-200 px-4 py-2 text-xs font-medium">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <span id="liveEventText" class="truncate">Novo agendamento recebido</span>
-      <button onclick="document.getElementById('liveEventBanner').classList.add('hidden')" class="text-emerald-300 hover:text-white shrink-0">✕</button>
+      <button type="button" onclick="document.getElementById('liveEventBanner').classList.add('hidden')" class="text-emerald-300 hover:text-white shrink-0">✕</button>
     </div>
   </div>
 
@@ -582,16 +623,16 @@
     <section id="tab-config" class="tab-section hidden animate-fade space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5" id="configSubmenuNav">
-          <button onclick="switchConfigSubmenu('servicos')" data-sub="servicos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Serviços</button>
-          <button onclick="switchConfigSubmenu('planos')" data-sub="planos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Planos Mensais</button>
-          <button onclick="switchConfigSubmenu('produtos')" data-sub="produtos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Produtos</button>
-          <button onclick="switchConfigSubmenu('comissoes')" data-sub="comissoes" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Comissões</button>
-          <button onclick="switchConfigSubmenu('horarios')" data-sub="horarios" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Horários</button>
-          <button onclick="switchConfigSubmenu('pagamentos')" data-sub="pagamentos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Pagamentos</button>
-          <button onclick="switchConfigSubmenu('sistema')" data-sub="sistema" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Sistema</button>
-          <button onclick="switchConfigSubmenu('funcionarios')" data-sub="funcionarios" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Funcionários</button>
+          <button type="button" onclick="switchConfigSubmenu('servicos')" data-sub="servicos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Serviços</button>
+          <button type="button" onclick="switchConfigSubmenu('planos')" data-sub="planos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Planos Mensais</button>
+          <button type="button" onclick="switchConfigSubmenu('produtos')" data-sub="produtos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Produtos</button>
+          <button type="button" onclick="switchConfigSubmenu('comissoes')" data-sub="comissoes" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Comissões</button>
+          <button type="button" onclick="switchConfigSubmenu('horarios')" data-sub="horarios" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Horários</button>
+          <button type="button" onclick="switchConfigSubmenu('pagamentos')" data-sub="pagamentos" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Pagamentos</button>
+          <button type="button" onclick="switchConfigSubmenu('sistema')" data-sub="sistema" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Sistema</button>
+          <button type="button" onclick="switchConfigSubmenu('funcionarios')" data-sub="funcionarios" class="cfg-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Funcionários</button>
         </div>
-        <button onclick="saveCurrentSubmenu()" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold shrink-0">
+        <button type="button" onclick="saveCurrentSubmenu()" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold shrink-0">
           Salvar Alterações
         </button>
       </div>
@@ -795,8 +836,18 @@
         </div>
       </div>
 
-      <!-- SUBMENU SISTEMA (LOGO + CAPA SEM LINK) -->
+      <!-- SUBMENU SISTEMA (LOGO + CAPA + LINK DE AGENDAMENTO DOS CLIENTES) -->
       <div id="sub-sistema" class="cfg-sub-panel hidden card-panel p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 box-inset text-xs">
+          <div>
+            <span class="text-slate-400">Conta conectada:</span>
+            <strong id="cfgAccountEmailLabel" class="text-accent font-mono-num ml-1">-</strong>
+          </div>
+          <button type="button" onclick="logoutShopAccount()" class="px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 font-semibold">
+            Sair / Trocar Barbearia
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
           <div class="lg:col-span-5 space-y-2.5">
             <div class="flex items-center gap-2.5 p-2.5 box-inset">
@@ -837,6 +888,55 @@
             <input type="text" id="cfgShopInstagram" placeholder="Instagram (@...)" class="input-field" />
             <input type="text" id="cfgShopAddress" placeholder="Endereço" class="input-field sm:col-span-2" />
           </div>
+        </div>
+
+        <!-- BLOCO: LINK DE AGENDAMENTO PARA ENVIAR AOS CLIENTES -->
+        <div class="bg-[#070B14] border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">Link de Agendamento dos Clientes</h3>
+              <p class="text-xs text-slate-400">Envie este link para os clientes desta barbearia agendarem sozinhos.</p>
+            </div>
+            <span id="clientBookingLinkModeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-accent border border-emerald-500/30">Link Online</span>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">URL Base Publicada (Opcional — preencha se abrir o sistema via arquivo local ou quiser forçar seu domínio/GitHub Pages)</label>
+            <input
+              type="url"
+              id="cfgPublicBaseUrl"
+              placeholder="Ex.: https://chudoleandro.github.io/barberpro/"
+              oninput="handlePublicBaseUrlInput(this.value)"
+              class="input-field text-xs font-mono-num"
+            />
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              id="clientBookingLinkInput"
+              readonly
+              value=""
+              class="flex-1 bg-[#0D1422] border border-slate-800 rounded-xl px-3 py-2 text-xs text-emerald-300 font-mono outline-none"
+            />
+            <button
+              type="button"
+              onclick="copyClientBookingLink()"
+              class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs cursor-pointer"
+            >
+              Copiar Link
+            </button>
+            <a
+              id="clientBookingWhatsAppShare"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs text-center"
+            >
+              Enviar no WhatsApp
+            </a>
+          </div>
+          <p id="clientBookingLinkHint" class="text-[11px] text-amber-300 hidden"></p>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
@@ -900,7 +1000,7 @@
     <div class="card-panel max-w-md w-full p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
         <h3 class="text-sm font-bold text-white">Abrir Nova Comanda</h3>
-        <button onclick="closeNewComandaModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+        <button type="button" onclick="closeNewComandaModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <form onsubmit="createComandaFromModal(event)" class="space-y-2.5">
         <div class="box-inset p-2.5 space-y-1">
@@ -951,8 +1051,8 @@
       </div>
       <input type="password" id="pinPromptInput" maxlength="4" placeholder="••••" onkeyup="if(event.key==='Enter') verifyPinAccess()" class="input-field text-center text-base font-mono-num tracking-[0.35em]" />
       <div class="flex gap-2">
-        <button onclick="closePinModal()" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancelar</button>
-        <button onclick="verifyPinAccess()" class="btn-accent flex-1 py-2 rounded-xl text-xs">Entrar</button>
+        <button type="button" onclick="closePinModal()" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancelar</button>
+        <button type="button" onclick="verifyPinAccess()" class="btn-accent flex-1 py-2 rounded-xl text-xs">Entrar</button>
       </div>
     </div>
   </div>
@@ -962,7 +1062,7 @@
     <div class="card-panel max-w-md w-full p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
         <h3 class="text-sm font-bold text-white">Novo Agendamento</h3>
-        <button onclick="closeQuickWalkInModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+        <button type="button" onclick="closeQuickWalkInModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <form onsubmit="saveQuickWalkIn(event)" class="space-y-2">
         <div class="box-inset p-2.5 space-y-1">
@@ -1015,32 +1115,275 @@
   </div>
 
   <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-  import {
-    getFirestore,
-    doc,
-    setDoc,
-    getDoc,
-    onSnapshot,
-    serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBNRJ9XVFGa9_HwGNEHY81iAzCrReOpcpg",
-    authDomain: "barberpro-terminal.firebaseapp.com",
-    projectId: "barberpro-terminal",
-    storageBucket: "barberpro-terminal.firebasestorage.app",
-    messagingSenderId: "714697952253",
-    appId: "1:714697952253:web:d23024fb34e1fe06b46794"
-  };
+    const firebaseConfig = {
+      apiKey: "AIzaSyBNRJ9XVFGa9_HwGNEHY81iAzCrReOpcpg",
+      authDomain: "barberpro-terminal.firebaseapp.com",
+      projectId: "barberpro-terminal",
+      storageBucket: "barberpro-terminal.firebasestorage.app",
+      messagingSenderId: "714697952253",
+      appId: "1:714697952253:web:d23024fb34e1fe06b46794"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const firestoreDocRef = doc(db, "sistemas", "barberpro-terminal");
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-  const STORAGE_KEY = 'barberpro_realtime_shop_v18';
-  const CHANNEL_NAME = 'barberpro_live_channel_v18';
-  const broadcast = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+    const NOTIFIED_APT_KEY = "barberpro_last_notified_apt_v19";
+
+    let currentShopUid = null;
+    let firestoreDocRef = null;
+    let unsubscribeSnapshot = null;
+    let pendingNewShopName = '';
+    let isApplyingRemoteSnapshot = false;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function getStorageKey() {
+      return currentShopUid ? `barberpro_shop_${currentShopUid}_v19` : 'barberpro_realtime_shop_v19';
+    }
+
+    function getChannelName() {
+      return currentShopUid ? `barberpro_live_${currentShopUid}_v19` : 'barberpro_live_channel_v19';
+    }
+
+    let broadcast = null;
+
+    function setupBroadcastChannel() {
+      if (broadcast) {
+        try { broadcast.close(); } catch {}
+      }
+      broadcast = ('BroadcastChannel' in window) ? new BroadcastChannel(getChannelName()) : null;
+      if (broadcast) {
+        broadcast.onmessage = (e) => {
+          if (e.data && e.data.type === 'state_updated') {
+            handleRealtimeUpdate(e.data.message || '');
+          }
+        };
+      }
+    }
+
+    function setSyncStatus(mode = 'live') {
+      const pill = document.getElementById('syncStatusPill');
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusLabel');
+      if (!pill || !dot || !label) return;
+
+      if (!currentShopUid) {
+        pill.classList.add('hidden');
+        return;
+      }
+      pill.classList.remove('hidden');
+
+      if (mode === 'saving') {
+        label.textContent = 'Salvando';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+      } else if (mode === 'error') {
+        label.textContent = 'Local';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-red-400';
+      } else {
+        label.textContent = 'Ao Vivo';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-accent';
+      }
+    }
+
+    function getConfiguredPublicBaseUrl() {
+      const raw = String(appState?.settings?.publicBaseUrl || '').trim();
+      if (!raw) return '';
+      let normalized = raw;
+      if (!/^https?:\/\//i.test(normalized)) {
+        normalized = 'https://' + normalized;
+      }
+      try {
+        const parsed = new URL(normalized);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+        if (parsed.pathname.toLowerCase().endsWith('.html')) {
+          parsed.pathname = parsed.pathname.replace(/[^/]*$/, '');
+        } else if (!parsed.pathname.endsWith('/')) {
+          parsed.pathname = parsed.pathname + '/';
+        }
+        parsed.search = '';
+        parsed.hash = '';
+        return parsed.toString();
+      } catch {
+        return '';
+      }
+    }
+
+    function buildClientBookingUrl() {
+      const configuredBase = getConfiguredPublicBaseUrl();
+      let baseHref = window.location.href;
+
+      if (configuredBase) {
+        baseHref = configuredBase;
+      } else if (window.location.protocol === 'file:') {
+        baseHref = 'https://chudoleandro.github.io/barbeiro-profissional/';
+      }
+
+      const url = new URL('cliente.html', baseHref);
+      if (currentShopUid) {
+        url.searchParams.set('shop', currentShopUid);
+      }
+      return url.toString();
+    }
+
+    function handlePublicBaseUrlInput(val) {
+      if (!appState.settings) appState.settings = {};
+      appState.settings.publicBaseUrl = String(val || '').trim();
+      localStorage.setItem(getStorageKey(), JSON.stringify(sanitizeForFirestore(appState)));
+      updateClientBookingLinkUI();
+    }
+
+    function updateClientBookingLinkUI() {
+      const linkInput = document.getElementById('clientBookingLinkInput');
+      const waLinkEl = document.getElementById('clientBookingWhatsAppShare');
+      const badgeEl = document.getElementById('clientBookingLinkModeBadge');
+      const hintEl = document.getElementById('clientBookingLinkHint');
+      const bookingUrl = buildClientBookingUrl();
+      const shopName = appState?.settings?.shopName || 'BARBER PRO';
+      const hasCustomBase = Boolean(getConfiguredPublicBaseUrl());
+      const isFileProtocol = window.location.protocol === 'file:';
+
+      if (linkInput) {
+        linkInput.value = bookingUrl;
+      }
+
+      if (badgeEl) {
+        if (hasCustomBase || !isFileProtocol) {
+          badgeEl.textContent = 'Link Online Pronto';
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-accent border border-emerald-500/30';
+        } else {
+          badgeEl.textContent = 'URL Base Padrão';
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+      }
+
+      if (hintEl) {
+        if (!hasCustomBase && isFileProtocol) {
+          hintEl.textContent = 'Aberto via arquivo local (file://): o link foi montado com URL online para envio no WhatsApp. Preencha a "URL Base Publicada" acima se usar outro domínio ou subpasta.';
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.textContent = '';
+          hintEl.classList.add('hidden');
+        }
+      }
+
+      if (waLinkEl) {
+        const text = encodeURIComponent(`Agende seu horário na *${shopName}* pelo link:\n${bookingUrl}`);
+        waLinkEl.href = `https://wa.me/?text=${text}`;
+      }
+    }
+
+    function copyClientBookingLink() {
+      const bookingUrl = buildClientBookingUrl();
+      const linkInput = document.getElementById('clientBookingLinkInput');
+      if (linkInput) linkInput.value = bookingUrl;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(bookingUrl)
+          .then(() => showToast('Link de agendamento copiado'))
+          .catch(() => {
+            if (linkInput) {
+              linkInput.select();
+              document.execCommand('copy');
+            }
+            showToast('Link de agendamento copiado');
+          });
+      } else if (linkInput) {
+        linkInput.select();
+        document.execCommand('copy');
+        showToast('Link de agendamento copiado');
+      }
+    }
+
+    function setAuthMode() {
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const errEl = document.getElementById('authErrorMsg');
+      if (errEl) errEl.classList.add('hidden');
+      if (submitBtn) submitBtn.textContent = 'Acessar Meu Sistema';
+    }
+
+    function translateFirebaseAuthError(code) {
+      switch (code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+          return 'E-mail ou senha incorretos.';
+        case 'auth/email-already-in-use':
+          return 'Este e-mail já está cadastrado.';
+        case 'auth/weak-password':
+          return 'A senha deve ter pelo menos 6 caracteres.';
+        case 'auth/invalid-email':
+          return 'Digite um endereço de e-mail válido.';
+        case 'auth/too-many-requests':
+          return 'Muitas tentativas. Aguarde alguns instantes e tente novamente.';
+        case 'auth/operation-not-allowed':
+          return 'Ative o login por E-mail/Senha no painel Authentication do Firebase.';
+        default:
+          return 'Erro ao autenticar. Verifique sua conexão e tente novamente.';
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const errEl = document.getElementById('authErrorMsg');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      errEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      const prevText = submitBtn.textContent;
+      submitBtn.textContent = 'Conectando...';
+
+      try {
+        pendingNewShopName = '';
+        await signInWithEmailAndPassword(auth, email, password);
+        document.getElementById('authPasswordInput').value = '';
+      } catch (err) {
+        errEl.textContent = translateFirebaseAuthError(err?.code);
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevText;
+      }
+    }
+
+    async function logoutShopAccount() {
+      if (!confirm('Deseja sair da conta desta barbearia?')) return;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      await signOut(auth);
+      isSessionUnlocked = false;
+    }
 
     const DEFAULT_STATE = {
       settings: {
@@ -1050,6 +1393,7 @@
         shopInstagram: '@barberpro',
         shopAddress: '',
         shopPix: '',
+        publicBaseUrl: 'https://chudoleandro.github.io/barbeiro-profissional/',
         logoDataUrl: '',
         coverDataUrl: '',
         accentColor: '#00FF9C',
@@ -1110,6 +1454,35 @@
       sales: []
     };
 
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function normalizeState(parsed) {
+      const base = cloneDefault();
+      if (!parsed || typeof parsed !== 'object') return base;
+      return {
+        ...base,
+        ...parsed,
+        settings: { ...base.settings, ...(parsed.settings || {}) },
+        services: Array.isArray(parsed.services) ? parsed.services : base.services,
+        monthlyPlans: Array.isArray(parsed.monthlyPlans)
+          ? parsed.monthlyPlans.map(p => ({ cutsPerMonth: 4, serviceIds: [], ...p }))
+          : base.monthlyPlans,
+        barbers: Array.isArray(parsed.barbers) ? parsed.barbers : base.barbers,
+        serviceCommissions: { ...base.serviceCommissions, ...(parsed.serviceCommissions || {}) },
+        products: Array.isArray(parsed.products)
+          ? parsed.products.map(p => ({ photoDataUrl: '', ...p }))
+          : base.products,
+        clients: Array.isArray(parsed.clients)
+          ? parsed.clients.map(c => ({ cutsTotal: 4, cutsRemaining: 4, ...c }))
+          : [],
+        appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
+        comandas: Array.isArray(parsed.comandas) ? parsed.comandas : [],
+        sales: Array.isArray(parsed.sales) ? parsed.sales : []
+      };
+    }
+
     let appState = loadState();
     let currentTab = 'inicio';
     let currentSubmenu = 'servicos';
@@ -1117,7 +1490,7 @@
     let isSessionUnlocked = false;
     let knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
     let currentProductPhotoDataUrl = '';
-    let isSyncingFromFirestore = false;
+    let clockIntervalStarted = false;
 
     const TAB_TITLES = {
       inicio: 'Início',
@@ -1130,7 +1503,9 @@
 
     function getCommissionRate(barberId, serviceId) {
       const barber = appState.barbers.find(b => b.id === barberId);
-      const fallback = barber ? Number(barber.commission ?? appState.settings.defaultCommission ?? 50) : Number(appState.settings.defaultCommission ?? 50);
+      const fallback = barber
+        ? Number(barber.commission ?? appState.settings.defaultCommission ?? 50)
+        : Number(appState.settings.defaultCommission ?? 50);
       if (!appState.serviceCommissions || !appState.serviceCommissions[barberId]) return fallback;
       const specific = appState.serviceCommissions[barberId][serviceId];
       return (specific !== undefined && specific !== null && specific !== '') ? Number(specific) : fallback;
@@ -1153,34 +1528,24 @@
     }
 
     function formatDateBR(isoDate) {
-      if (!isoDate) return '--/--';
-      const [y, m, d] = isoDate.split('-');
+      if (!isoDate || typeof isoDate !== 'string') return '--/--';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const [y, m, d] = parts;
       return `${d}/${m}/${y}`;
     }
 
     function compileTemplate(tpl, vars) {
-      return tpl.replace(/\{(\w+)\}/g, (_, key) => (vars[key] !== undefined ? vars[key] : `{${key}}`));
+      return String(tpl || '').replace(/\{(\w+)\}/g, (_, key) => (vars[key] !== undefined ? vars[key] : `{${key}}`));
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return seedDemo(structuredClone(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-          monthlyPlans: Array.isArray(parsed.monthlyPlans)
-            ? parsed.monthlyPlans.map(p => ({ cutsPerMonth: 4, serviceIds: [], ...p }))
-            : structuredClone(DEFAULT_STATE.monthlyPlans),
-          serviceCommissions: { ...DEFAULT_STATE.serviceCommissions, ...(parsed.serviceCommissions || {}) },
-          products: Array.isArray(parsed.products) ? parsed.products.map(p => ({ photoDataUrl: '', ...p })) : structuredClone(DEFAULT_STATE.products),
-          clients: Array.isArray(parsed.clients) ? parsed.clients.map(c => ({ cutsTotal: 4, cutsRemaining: 4, ...c })) : [],
-          comandas: Array.isArray(parsed.comandas) ? parsed.comandas : []
-        };
+        const raw = localStorage.getItem(getStorageKey());
+        if (!raw) return seedDemo(cloneDefault());
+        return normalizeState(JSON.parse(raw));
       } catch {
-        return seedDemo(structuredClone(DEFAULT_STATE));
+        return seedDemo(cloneDefault());
       }
     }
 
@@ -1251,46 +1616,52 @@
     }
 
     function saveState(notifyLive = true, eventMsg = '') {
-  const cleanState = sanitizeForFirestore(appState);
-  const serialized = JSON.stringify(cleanState);
+      const cleanState = sanitizeForFirestore(appState);
+      const serialized = JSON.stringify(cleanState);
 
-  localStorage.setItem(STORAGE_KEY, serialized);
-  updateSyncClock();
-  updatePdvComandasBadge();
-  updateClientsBadge();
-  renderHomeScreen();
+      localStorage.setItem(getStorageKey(), serialized);
+      updateSyncClock();
+      updatePdvComandasBadge();
+      updateClientsBadge();
+      updateClientBookingLinkUI();
+      renderHomeScreen();
 
-  const approxBytes = new Blob([serialized]).size;
-  if (approxBytes > 950 * 1024) {
-    console.warn(`⚠️ Tamanho do estado próximo/acima do limite do Firestore (${(approxBytes / 1024).toFixed(1)} KB).`);
-  }
-
-  setDoc(firestoreDocRef, {
-    state: cleanState,
-    atualizadoEm: serverTimestamp(),
-    ultimoEvento: eventMsg || ''
-  }, { merge: true })
-    .then(() => {
-      console.log("✅ Salvo no Firestore com sucesso! Total clientes:", cleanState.clients?.length || 0);
-    })
-    .catch((err) => {
-      console.error("❌ Erro ao salvar no Firestore:", err);
-      const isTooLarge =
-        String(err?.code || '').includes('invalid-argument') ||
-        String(err?.code || '').includes('resource-exhausted') ||
-        String(err?.message || '').toLowerCase().includes('exceeds the maximum allowed size');
-
-      if (isTooLarge) {
-        showToast("Capa ou dados grandes demais para o banco (limite de 1 MB). Use uma capa menor.", "error");
-      } else {
-        showToast("Erro ao salvar no banco online", "error");
+      const approxBytes = new Blob([serialized]).size;
+      if (approxBytes > 950 * 1024) {
+        console.warn(`⚠️ Tamanho do estado próximo/acima do limite do Firestore (${(approxBytes / 1024).toFixed(1)} KB).`);
       }
-    });
 
-  if (notifyLive && broadcast) {
-    broadcast.postMessage({ type: 'state_updated', message: eventMsg, ts: Date.now() });
-  }
-}
+      if (notifyLive && broadcast && !isApplyingRemoteSnapshot) {
+        broadcast.postMessage({ type: 'state_updated', message: eventMsg, ts: Date.now() });
+      }
+
+      if (!firestoreDocRef || !currentShopUid || isApplyingRemoteSnapshot) return;
+
+      setSyncStatus('saving');
+
+      setDoc(firestoreDocRef, {
+        state: cleanState,
+        atualizadoEm: serverTimestamp(),
+        ultimoEvento: eventMsg || ''
+      }, { merge: true })
+        .then(() => {
+          setSyncStatus('live');
+        })
+        .catch((err) => {
+          console.error("❌ Erro ao salvar no Firestore:", err);
+          setSyncStatus('error');
+          const isTooLarge =
+            String(err?.code || '').includes('invalid-argument') ||
+            String(err?.code || '').includes('resource-exhausted') ||
+            String(err?.message || '').toLowerCase().includes('exceeds the maximum allowed size');
+
+          if (isTooLarge) {
+            showToast("Capa ou dados grandes demais para o banco (limite de 1 MB). Use uma capa menor.", "error");
+          } else {
+            showToast("Erro ao salvar no banco online", "error");
+          }
+        });
+    }
 
     function updateClientsBadge() {
       const badge = document.getElementById('topClientsCount');
@@ -1349,6 +1720,7 @@
       applyThemeAndBrand();
       updatePdvComandasBadge();
       updateClientsBadge();
+      updateClientBookingLinkUI();
       renderHomeScreen();
 
       const newApts = appState.appointments.filter(a => !knownAppointmentIds.has(a.id));
@@ -1371,32 +1743,14 @@
       if (currentTab === 'admin') renderAdminDashboard();
       if (currentTab === 'config' && currentSubmenu === 'produtos') renderCfgProductsList();
       if (currentTab === 'config' && currentSubmenu === 'planos') renderCfgMonthlyPlansList();
+      if (currentTab === 'config' && currentSubmenu === 'servicos') renderCfgServicesList();
+      if (currentTab === 'config' && currentSubmenu === 'funcionarios') renderCfgBarbersList();
+      if (currentTab === 'config' && currentSubmenu === 'comissoes') renderServiceCommissionsMatrix();
       updateSyncClock();
     }
 
     window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) handleRealtimeUpdate();
-    });
-
-    if (broadcast) {
-      broadcast.onmessage = (e) => {
-        if (e.data && e.data.type === 'state_updated') {
-          handleRealtimeUpdate(e.data.message || '');
-        }
-      };
-    }
-
-    onSnapshot(firestoreDocRef, (snapshot) => {
-      if (!snapshot.exists()) return;
-      const remoteData = snapshot.data();
-      if (!remoteData || !remoteData.state) return;
-
-      const serializedRemote = JSON.stringify(remoteData.state);
-      const serializedLocal = localStorage.getItem(STORAGE_KEY);
-      if (serializedRemote === serializedLocal) return;
-
-      localStorage.setItem(STORAGE_KEY, serializedRemote);
-      handleRealtimeUpdate(remoteData.ultimoEvento || '');
+      if (currentShopUid && e.key === getStorageKey()) handleRealtimeUpdate();
     });
 
     function showToast(message, type = 'success') {
@@ -1414,8 +1768,9 @@
     }
 
     function hexToRgb(hex) {
-      const clean = hex.replace('#', '');
-      const bigint = parseInt(clean, 16);
+      const clean = (hex || '#00FF9C').replace('#', '');
+      const bigint = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+      if (Number.isNaN(bigint)) return '0, 255, 156';
       return `${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}`;
     }
 
@@ -1427,8 +1782,9 @@
 
     function applyThemeAndBrand() {
       const s = appState.settings;
-      document.documentElement.style.setProperty('--accent', s.accentColor);
-      document.documentElement.style.setProperty('--accent-rgb', hexToRgb(s.accentColor));
+      const accent = s.accentColor || '#00FF9C';
+      document.documentElement.style.setProperty('--accent', accent);
+      document.documentElement.style.setProperty('--accent-rgb', hexToRgb(accent));
 
       const initials = getBrandInitials(s.shopName);
       document.title = `${s.shopName} | Terminal`;
@@ -1488,12 +1844,13 @@
       updateNavPillStyles();
       updatePdvComandasBadge();
       updateClientsBadge();
+      updateClientBookingLinkUI();
       renderHomeScreen();
     }
 
     function renderHomeScreen() {
       const today = getTodayStr();
-      const scheduledToday = appState.appointments.filter(a => a.date === today && a.status !== 'done' && a.status !== 'canceled').length;
+      const scheduledToday = appState.appointments.filter(a => a.date === today && a.status !== 'done' && a.status !== 'concluido' && a.status !== 'canceled' && a.status !== 'cancelado').length;
       const openComandas = (appState.comandas || []).length;
       const activeMonthlyPlans = (appState.clients || []).filter(c => c.planType === 'monthly' && c.planStatus === 'active').length;
 
@@ -1594,8 +1951,8 @@
         return `
           <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0E1420] border ${checked ? 'border-emerald-400/60' : 'border-slate-800/80'} cursor-pointer text-xs">
             <span class="flex items-center gap-2 min-w-0">
-              <input type="checkbox" class="cfg-plan-srv-cb accent-emerald-400 w-3.5 h-3.5 shrink-0" value="${srv.id}" ${checked ? 'checked' : ''} onchange="updatePlanServiceLabelStyle(this)" />
-              <span class="font-medium text-white truncate">${srv.name}</span>
+              <input type="checkbox" class="cfg-plan-srv-cb accent-emerald-400 w-3.5 h-3.5 shrink-0" value="${escapeAttr(srv.id)}" ${checked ? 'checked' : ''} onchange="updatePlanServiceLabelStyle(this)" />
+              <span class="font-medium text-white truncate">${escapeHtml(srv.name)}</span>
             </span>
             <span class="font-mono-num text-slate-400 shrink-0">${formatBRL(srv.price)}</span>
           </label>
@@ -1645,7 +2002,7 @@
         const includedServices = getPlanServicesSummary(pln.serviceIds);
         const cutsCount = Number(pln.cutsPerMonth ?? 4);
         const tagsHtml = includedServices.length > 0
-          ? includedServices.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[11px] text-slate-200">${s.name}</span>`).join('')
+          ? includedServices.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[11px] text-slate-200">${escapeHtml(s.name)}</span>`).join('')
           : `<span class="text-[11px] text-slate-500">Nenhum serviço vinculado</span>`;
 
         return `
@@ -1653,7 +2010,7 @@
             <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="font-bold text-sm text-white truncate">${pln.name}</p>
+                  <p class="font-bold text-sm text-white truncate">${escapeHtml(pln.name)}</p>
                   <p class="text-xs text-slate-400 font-mono-num">${cutsCount} ${cutsCount === 1 ? 'corte/mês' : 'cortes/mês'} • ${includedServices.length} ${includedServices.length === 1 ? 'serviço' : 'serviços'}</p>
                 </div>
                 <span class="font-mono-num font-extrabold text-sm text-accent shrink-0">${formatBRL(pln.price)}<span class="text-[11px] font-normal text-slate-400">/mês</span></span>
@@ -1664,10 +2021,10 @@
             </div>
 
             <div class="pt-2 border-t border-slate-800/80 flex items-center justify-end gap-1.5 text-xs">
-              <button type="button" onclick="editMonthlyPlan('${pln.id}')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
+              <button type="button" onclick="editMonthlyPlan('${escapeAttr(pln.id)}')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
                 ✎ Editar
               </button>
-              <button type="button" onclick="deleteMonthlyPlan('${pln.id}')" class="px-3 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold">
+              <button type="button" onclick="deleteMonthlyPlan('${escapeAttr(pln.id)}')" class="px-3 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold">
                 ✕ Excluir
               </button>
             </div>
@@ -1767,7 +2124,7 @@
       sel.innerHTML = `<option value="">-- Digitar plano manualmente --</option>` +
         plans.map(p => {
           const cuts = Number(p.cutsPerMonth ?? 4);
-          return `<option value="${p.id}">${p.name} • ${cuts} cortes • ${formatBRL(p.price)}/mês</option>`;
+          return `<option value="${escapeAttr(p.id)}">${escapeHtml(p.name)} • ${cuts} cortes • ${formatBRL(p.price)}/mês</option>`;
         }).join('');
       sel.value = selectedPlanId || '';
     }
@@ -1988,7 +2345,7 @@
 
         const linkedPlan = (appState.monthlyPlans || []).find(p => p.id === c.planId || p.name === c.planName);
         const planServicesText = linkedPlan
-          ? getPlanServicesSummary(linkedPlan.serviceIds).map(s => s.name).join(', ')
+          ? getPlanServicesSummary(linkedPlan.serviceIds).map(s => escapeHtml(s.name)).join(', ')
           : '';
         const cutsRem = Number(c.cutsRemaining ?? (c.cutsTotal ?? 4));
         const cutsTot = Number(c.cutsTotal ?? (linkedPlan ? linkedPlan.cutsPerMonth : 4) ?? 4);
@@ -2002,43 +2359,43 @@
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0 space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-bold text-sm text-white truncate">${c.name}</span>
+                  <span class="font-bold text-sm text-white truncate">${escapeHtml(c.name)}</span>
                   ${badgeHtml}
-                  <span class="text-xs text-slate-400 font-mono-num">${c.phone || 'Sem WhatsApp'}</span>
+                  <span class="text-xs text-slate-400 font-mono-num">${escapeHtml(c.phone || 'Sem WhatsApp')}</span>
                 </div>
                 ${isMonthly ? `
                   <p class="text-xs text-slate-300">
-                    Plano: <strong class="text-white">${c.planName || 'Plano Mensal'}</strong>
+                    Plano: <strong class="text-white">${escapeHtml(c.planName || 'Plano Mensal')}</strong>
                     • Cortes: <strong class="${cutsRem > 0 ? 'text-accent' : 'text-red-400'} font-mono-num">${cutsRem}/${cutsTot} restantes</strong>
                     • Valor: <strong class="text-accent font-mono-num">${formatBRL(c.planPrice || 0)}/mês</strong>
-                    • Venc.: <strong class="text-white font-mono-num">Dia ${c.dueDay || 10}</strong>
+                    • Venc.: <strong class="text-white font-mono-num">Dia ${Number(c.dueDay || 10)}</strong>
                   </p>
                   ${planServicesText ? `<p class="text-[11px] text-slate-400">Serviços no plano: <span class="text-slate-200">${planServicesText}</span></p>` : ''}
                 ` : `
                   <p class="text-xs text-slate-400">Atendimento avulso sem plano mensal ativo</p>
                 `}
-                ${c.notes ? `<p class="text-xs text-slate-300 bg-[#080C14] border border-slate-800/80 rounded-lg px-2.5 py-1">${c.notes}</p>` : ''}
+                ${c.notes ? `<p class="text-xs text-slate-300 bg-[#080C14] border border-slate-800/80 rounded-lg px-2.5 py-1">${escapeHtml(c.notes)}</p>` : ''}
               </div>
             </div>
 
             <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="openScheduleWithClient('${c.id}')" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
+                <button type="button" onclick="openScheduleWithClient('${escapeAttr(c.id)}')" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
                   + Agendar Cliente
                 </button>
                 ${isMonthly ? `
-                  <button type="button" onclick="renewClientPlanCuts('${c.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-accent border border-emerald-500/30 font-semibold">
+                  <button type="button" onclick="renewClientPlanCuts('${escapeAttr(c.id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-accent border border-emerald-500/30 font-semibold">
                     Renovar Cortes (${cutsTot})
                   </button>
                 ` : ''}
-                <button type="button" onclick="toggleClientPlanStatus('${c.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
+                <button type="button" onclick="toggleClientPlanStatus('${escapeAttr(c.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
                   ${isMonthly ? (isActive ? 'Marcar Pendente' : 'Ativar Plano') : 'Virar Mensal'}
                 </button>
-                ${waPhone ? `<a href="${waLink}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">WhatsApp</a>` : ''}
+                ${waPhone ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">WhatsApp</a>` : ''}
               </div>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="editClientRecord('${c.id}')" class="px-2 py-1 rounded text-slate-300 hover:text-accent">Editar</button>
-                <button type="button" onclick="deleteClientRecord('${c.id}')" class="px-2 py-1 rounded text-slate-400 hover:text-red-400">Excluir</button>
+                <button type="button" onclick="editClientRecord('${escapeAttr(c.id)}')" class="px-2 py-1 rounded text-slate-300 hover:text-accent">Editar</button>
+                <button type="button" onclick="deleteClientRecord('${escapeAttr(c.id)}')" class="px-2 py-1 rounded text-slate-400 hover:text-red-400">Excluir</button>
               </div>
             </div>
           </div>
@@ -2057,9 +2414,9 @@
       const activeBarbers = appState.barbers.filter(b => b.active !== false);
 
       srvEl.innerHTML = (activeServices.length ? activeServices : appState.services)
-        .map(s => `<option value="${s.id}">${s.name} • ${formatBRL(s.price)} (${s.duration}m)</option>`).join('');
+        .map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)} • ${formatBRL(s.price)} (${Number(s.duration || 30)}m)</option>`).join('');
       brbEl.innerHTML = (activeBarbers.length ? activeBarbers : appState.barbers)
-        .map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        .map(b => `<option value="${escapeAttr(b.id)}">${escapeHtml(b.name)}</option>`).join('');
 
       if (!dtEl.value) dtEl.value = document.getElementById('centralDateFilter').value || getTodayStr();
       if (!tmEl.value) {
@@ -2079,7 +2436,7 @@
           const planTag = c.planType === 'monthly'
             ? ` [Mensal: ${c.planName || 'Plano'} • ${cutsRem}/${cutsTot} cortes]`
             : ' [Avulso]';
-          return `<option value="${c.id}">${c.name}${c.phone ? ` (${c.phone})` : ''}${planTag}</option>`;
+          return `<option value="${escapeAttr(c.id)}">${escapeHtml(c.name)}${c.phone ? ` (${escapeHtml(c.phone)})` : ''}${escapeHtml(planTag)}</option>`;
         }).join('');
       sel.value = selectedId || '';
     }
@@ -2158,27 +2515,27 @@
       const barberFilter = document.getElementById('centralBarberFilter');
       const curFilter = barberFilter.value || 'all';
       barberFilter.innerHTML = `<option value="all">Todos os Funcionários</option>` +
-        appState.barbers.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        appState.barbers.map(b => `<option value="${escapeAttr(b.id)}">${escapeHtml(b.name)}</option>`).join('');
       barberFilter.value = curFilter;
 
-      let list = appState.appointments.filter(a => a.date === targetDate && a.status !== 'done' && a.status !== 'canceled');
+      let list = appState.appointments.filter(a => a.date === targetDate && a.status !== 'done' && a.status !== 'concluido' && a.status !== 'canceled' && a.status !== 'cancelado');
       if (barberFilter.value !== 'all') list = list.filter(a => a.barberId === barberFilter.value);
-      list.sort((a, b) => a.time.localeCompare(b.time));
+      list.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
       const allDayList = appState.appointments.filter(a => a.date === targetDate && (barberFilter.value === 'all' || a.barberId === barberFilter.value));
       document.getElementById('cntScheduled').textContent = list.length;
       document.getElementById('cntInPdv').textContent = (appState.comandas || []).length;
-      document.getElementById('cntDone').textContent = allDayList.filter(a => a.status === 'done').length;
+      document.getElementById('cntDone').textContent = allDayList.filter(a => a.status === 'done' || a.status === 'concluido').length;
 
       const container = document.getElementById('centralAppointmentsList');
       if (list.length === 0) {
         container.innerHTML = `<div class="md:col-span-2 card-panel p-8 text-center text-xs text-slate-500">Nenhum agendamento feito para esta data</div>`;
       } else {
         container.innerHTML = list.map(apt => {
-          const srv = appState.services.find(s => s.id === apt.serviceId) || { name: 'Serviço', price: 0, duration: 30 };
-          const brb = appState.barbers.find(b => b.id === apt.barberId) || { name: '-' };
+          const srv = appState.services.find(s => s.id === apt.serviceId) || { name: apt.serviceName || 'Serviço', price: apt.price || 0, duration: 30 };
+          const brb = appState.barbers.find(b => b.id === apt.barberId) || { name: apt.barberName || '-' };
           const rate = getCommissionRate(apt.barberId, apt.serviceId);
-          const commValue = srv.price * (rate / 100);
+          const commValue = Number(srv.price || 0) * (rate / 100);
 
           const reminderMsg = compileTemplate(appState.settings.tplReminder, {
             cliente: apt.clientName,
@@ -2196,15 +2553,15 @@
             <div class="card-panel p-3.5 space-y-2">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="flex items-start gap-3 min-w-0">
-                  <span class="px-2.5 py-1 rounded-xl bg-[#080C14] border border-slate-800 text-xs font-bold text-accent font-mono-num shrink-0">${apt.time}</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-[#080C14] border border-slate-800 text-xs font-bold text-accent font-mono-num shrink-0">${escapeHtml(apt.time)}</span>
                   <div class="min-w-0 space-y-0.5">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-bold text-sm text-white truncate">${apt.clientName}</span>
-                      <span class="text-xs text-slate-400 font-mono-num">${apt.clientPhone || 'Sem WhatsApp'}</span>
+                      <span class="font-bold text-sm text-white truncate">${escapeHtml(apt.clientName)}</span>
+                      <span class="text-xs text-slate-400 font-mono-num">${escapeHtml(apt.clientPhone || 'Sem WhatsApp')}</span>
                     </div>
-                    <p class="text-xs text-slate-300">Serviço: <strong class="text-white">${srv.name}</strong> (${srv.duration} min) • Funcionário: <strong class="text-white">${brb.name}</strong></p>
+                    <p class="text-xs text-slate-300">Serviço: <strong class="text-white">${escapeHtml(srv.name)}</strong> (${Number(srv.duration || 30)} min) • Funcionário: <strong class="text-white">${escapeHtml(brb.name)}</strong></p>
                     <p class="text-xs text-slate-400 font-mono-num">Data: ${formatDateBR(apt.date)} • Comissão: <span class="text-emerald-400 font-semibold">${rate}% (${formatBRL(commValue)})</span></p>
-                    ${apt.notes ? `<p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1 mt-1">${apt.notes}</p>` : ''}
+                    ${apt.notes ? `<p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1 mt-1">${escapeHtml(apt.notes)}</p>` : ''}
                   </div>
                 </div>
                 <span class="font-extrabold text-sm font-mono-num text-white shrink-0">${formatBRL(srv.price)}</span>
@@ -2212,12 +2569,12 @@
 
               <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex flex-wrap gap-1.5">
-                  <button onclick="moveAppointmentToPDV('${apt.id}')" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
+                  <button type="button" onclick="moveAppointmentToPDV('${escapeAttr(apt.id)}')" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
                     Abrir no PDV
                   </button>
-                  ${waPhone ? `<a href="${waLink}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">WhatsApp</a>` : ''}
+                  ${waPhone ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">WhatsApp</a>` : ''}
                 </div>
-                <button onclick="deleteAppointment('${apt.id}')" class="px-2 py-1 rounded text-slate-400 hover:text-red-400">Excluir</button>
+                <button type="button" onclick="deleteAppointment('${escapeAttr(apt.id)}')" class="px-2 py-1 rounded text-slate-400 hover:text-red-400">Excluir</button>
               </div>
             </div>
           `;
@@ -2272,24 +2629,24 @@
       const client = findClientByIdOrName(cmd.clientId, cmd.clientName);
       if (!client) return '';
       const info = getClientFullPlanInfo(client);
-      const srvNames = info.servicesList.map(s => s.name).join(', ');
+      const srvNames = info.servicesList.map(s => escapeHtml(s.name)).join(', ');
 
       return `
         <div class="box-inset p-2.5 space-y-1 text-xs border ${info.isMonthly ? 'border-emerald-500/35' : 'border-slate-700/80'}">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-white">${client.name}</span>
+            <span class="font-bold text-white">${escapeHtml(client.name)}</span>
             ${info.isMonthly
               ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${info.isActive ? 'bg-emerald-500/15 text-accent' : 'bg-amber-500/15 text-amber-300'}">${info.isActive ? 'PLANO ATIVO' : 'PLANO PENDENTE'}</span>`
               : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">AVULSO</span>`
             }
           </div>
-          <p class="text-slate-300 font-mono-num">WhatsApp: <span class="text-white">${client.phone || 'Não informado'}</span></p>
+          <p class="text-slate-300 font-mono-num">WhatsApp: <span class="text-white">${escapeHtml(client.phone || 'Não informado')}</span></p>
           ${info.isMonthly ? `
-            <p class="text-slate-300">Plano: <strong class="text-accent">${info.planName}</strong> • Valor: <strong class="text-white font-mono-num">${formatBRL(info.planPrice)}/mês</strong> • Venc.: <strong class="text-white font-mono-num">Dia ${info.dueDay}</strong></p>
+            <p class="text-slate-300">Plano: <strong class="text-accent">${escapeHtml(info.planName)}</strong> • Valor: <strong class="text-white font-mono-num">${formatBRL(info.planPrice)}/mês</strong> • Venc.: <strong class="text-white font-mono-num">Dia ${info.dueDay}</strong></p>
             <p class="text-slate-300">Cortes do plano: <strong class="${info.cutsRemaining > 0 ? 'text-accent' : 'text-red-400'} font-mono-num">${info.cutsRemaining} de ${info.cutsTotal} cortes restantes</strong></p>
             ${srvNames ? `<p class="text-[11px] text-slate-400">Serviços inclusos: <span class="text-slate-200">${srvNames}</span></p>` : ''}
           ` : ''}
-          ${client.notes ? `<p class="text-[11px] text-slate-400">Obs.: <span class="text-slate-200">${client.notes}</span></p>` : ''}
+          ${client.notes ? `<p class="text-[11px] text-slate-400">Obs.: <span class="text-slate-200">${escapeHtml(client.notes)}</span></p>` : ''}
         </div>
       `;
     }
@@ -2329,7 +2686,7 @@
         clientName: apt.clientName,
         clientPhone: apt.clientPhone || (matchedClient ? matchedClient.phone : '') || '',
         barberId: brb ? brb.id : (apt.barberId || ''),
-        barberName: brb ? brb.name : '-',
+        barberName: brb ? brb.name : (apt.barberName || '-'),
         date: apt.date || getTodayStr(),
         time: apt.time || '',
         notes: apt.notes || '',
@@ -2353,7 +2710,7 @@
           const tag = c.planType === 'monthly'
             ? ` • Mensal (${cutsRem}/${cutsTot} cortes)`
             : ' • Avulso';
-          return `<option value="${c.id}">${c.name}${tag}</option>`;
+          return `<option value="${escapeAttr(c.id)}">${escapeHtml(c.name)}${escapeHtml(tag)}</option>`;
         }).join('');
 
       document.getElementById('ncClientName').value = 'Cliente Balcão';
@@ -2364,11 +2721,11 @@
       const activeBarbers = appState.barbers.filter(b => b.active !== false);
       const barberSource = activeBarbers.length ? activeBarbers : appState.barbers;
       document.getElementById('ncBarberSelect').innerHTML = barberSource
-        .map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        .map(b => `<option value="${escapeAttr(b.id)}">${escapeHtml(b.name)}</option>`).join('');
 
       const activeServices = appState.services.filter(s => s.active !== false);
       document.getElementById('ncServiceSelect').innerHTML = `<option value="">-- Sem serviço inicial --</option>` +
-        activeServices.map(s => `<option value="${s.id}">${s.name} (${formatBRL(s.price)})</option>`).join('');
+        activeServices.map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)} (${formatBRL(s.price)})</option>`).join('');
 
       document.getElementById('newComandaModal').classList.remove('hidden');
     }
@@ -2393,22 +2750,22 @@
       document.getElementById('ncClientPhone').value = client.phone || '';
 
       const info = getClientFullPlanInfo(client);
-      const srvNames = info.servicesList.map(s => s.name).join(', ');
+      const srvNames = info.servicesList.map(s => escapeHtml(s.name)).join(', ');
 
       box.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-white">${client.name}</span>
+          <span class="font-bold text-white">${escapeHtml(client.name)}</span>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${info.isMonthly ? 'bg-emerald-500/15 text-accent' : 'bg-slate-800 text-slate-300'}">
             ${info.isMonthly ? (info.isActive ? 'PLANO MENSAL ATIVO' : 'PLANO PENDENTE') : 'AVULSO'}
           </span>
         </div>
-        <p class="text-slate-300 font-mono-num">WhatsApp: <span class="text-white">${client.phone || 'Não informado'}</span></p>
+        <p class="text-slate-300 font-mono-num">WhatsApp: <span class="text-white">${escapeHtml(client.phone || 'Não informado')}</span></p>
         ${info.isMonthly ? `
-          <p class="text-slate-300">Plano: <strong class="text-accent">${info.planName}</strong> • Valor: <strong class="text-white font-mono-num">${formatBRL(info.planPrice)}/mês</strong> • Venc.: <strong class="text-white font-mono-num">Dia ${info.dueDay}</strong></p>
+          <p class="text-slate-300">Plano: <strong class="text-accent">${escapeHtml(info.planName)}</strong> • Valor: <strong class="text-white font-mono-num">${formatBRL(info.planPrice)}/mês</strong> • Venc.: <strong class="text-white font-mono-num">Dia ${info.dueDay}</strong></p>
           <p class="text-slate-300">Cortes disponíveis: <strong class="${info.cutsRemaining > 0 ? 'text-accent' : 'text-red-400'} font-mono-num">${info.cutsRemaining} de ${info.cutsTotal} cortes</strong></p>
           ${srvNames ? `<p class="text-[11px] text-slate-400">Serviços no plano: <span class="text-slate-200">${srvNames}</span></p>` : ''}
         ` : ''}
-        ${client.notes ? `<p class="text-[11px] text-slate-400">Obs.: <span class="text-slate-200">${client.notes}</span></p>` : ''}
+        ${client.notes ? `<p class="text-[11px] text-slate-400">Obs.: <span class="text-slate-200">${escapeHtml(client.notes)}</span></p>` : ''}
       `;
       box.classList.remove('hidden');
     }
@@ -2671,23 +3028,23 @@
             const cutsTot = Number(c.cutsTotal ?? 4);
             const tag = c.planType === 'monthly' ? ` [Mensal: ${cutsRem}/${cutsTot} cortes]` : ' [Avulso]';
             const selected = matchedClient && matchedClient.id === c.id ? 'selected' : '';
-            return `<option value="${c.id}" ${selected}>${c.name}${tag}</option>`;
+            return `<option value="${escapeAttr(c.id)}" ${selected}>${escapeHtml(c.name)}${escapeHtml(tag)}</option>`;
           }).join('');
 
         const clientCardHtml = renderClientCardBoxInComanda(cmd);
 
         const barberOptionsHtml = barberOptionsSource
-          .map(b => `<option value="${b.id}" ${b.id === cmd.barberId ? 'selected' : ''}>${b.name}</option>`)
+          .map(b => `<option value="${escapeAttr(b.id)}" ${b.id === cmd.barberId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`)
           .join('');
 
         const serviceOptionsHtml = `<option value="">+ Adicionar serviço...</option>` +
-          activeServices.map(s => `<option value="${s.id}">${s.name} (${formatBRL(s.price)})</option>`).join('');
+          activeServices.map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)} (${formatBRL(s.price)})</option>`).join('');
 
         const productOptionsHtml = `<option value="">+ Adicionar produto...</option>` +
-          appState.products.map(p => `<option value="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>${p.name} (${formatBRL(p.price)} • Est: ${p.stock})</option>`).join('');
+          appState.products.map(p => `<option value="${escapeAttr(p.id)}" ${p.stock <= 0 ? 'disabled' : ''}>${escapeHtml(p.name)} (${formatBRL(p.price)} • Est: ${p.stock})</option>`).join('');
 
         const paymentOptionsHtml = paymentMethods
-          .map(m => `<option value="${m}" ${m === cmd.paymentMethod ? 'selected' : ''}>${m}</option>`)
+          .map(m => `<option value="${escapeAttr(m)}" ${m === cmd.paymentMethod ? 'selected' : ''}>${escapeHtml(m)}</option>`)
           .join('');
 
         const itemsHtml = (!cmd.items || cmd.items.length === 0)
@@ -2695,17 +3052,17 @@
           : cmd.items.map((item, idx) => {
               const rateInfo = item.type === 'service' ? ` • ${getCommissionRate(cmd.barberId, item.refId)}%` : '';
               const thumbHtml = item.photoDataUrl
-                ? `<img src="${item.photoDataUrl}" alt="${item.name}" class="w-8 h-8 rounded object-cover shrink-0" />`
+                ? `<img src="${item.photoDataUrl}" alt="${escapeAttr(item.name)}" class="w-8 h-8 rounded object-cover shrink-0" />`
                 : '';
               return `
                 <div class="flex items-center justify-between text-xs bg-[#0E1420] px-2.5 py-1.5 rounded-lg border border-slate-800/80 gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     ${thumbHtml}
-                    <span class="font-medium text-white truncate">${item.qty}x ${item.name}<span class="text-slate-400">${rateInfo}</span></span>
+                    <span class="font-medium text-white truncate">${Number(item.qty)}x ${escapeHtml(item.name)}<span class="text-slate-400">${rateInfo}</span></span>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
                     <span class="font-mono-num font-bold text-accent">${formatBRL(item.price * item.qty)}</span>
-                    <button type="button" onclick="removeComandaItem('${cmd.id}', ${idx})" class="text-slate-400 hover:text-red-400 px-1">✕</button>
+                    <button type="button" onclick="removeComandaItem('${escapeAttr(cmd.id)}', ${idx})" class="text-slate-400 hover:text-red-400 px-1">✕</button>
                   </div>
                 </div>
               `;
@@ -2717,30 +3074,30 @@
               <div class="flex items-center gap-2 min-w-0">
                 <span class="px-2 py-0.5 rounded-lg bg-[#080C14] border border-slate-800 text-[11px] font-bold text-accent font-mono-num shrink-0">#${cmdIndex + 1}</span>
                 <div class="min-w-0">
-                  <h4 class="text-sm font-bold text-white truncate">${cmd.clientName || 'Cliente Balcão'}</h4>
+                  <h4 class="text-sm font-bold text-white truncate">${escapeHtml(cmd.clientName || 'Cliente Balcão')}</h4>
                   <p class="text-[11px] text-slate-400 font-mono-num truncate">
-                    ${cmd.time ? `${cmd.time} • ${formatDateBR(cmd.date)}` : 'Atendimento Avulso'}
-                    ${cmd.clientPhone ? ` • ${cmd.clientPhone}` : ''}
+                    ${cmd.time ? `${escapeHtml(cmd.time)} • ${formatDateBR(cmd.date)}` : 'Atendimento Avulso'}
+                    ${cmd.clientPhone ? ` • ${escapeHtml(cmd.clientPhone)}` : ''}
                   </p>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${cmd.fromAppointment ? `
-                  <button type="button" onclick="returnComandaToSchedule('${cmd.id}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold">
+                  <button type="button" onclick="returnComandaToSchedule('${escapeAttr(cmd.id)}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold">
                     ↩ Agenda
                   </button>
                 ` : ''}
-                <button type="button" onclick="closeComandaWithoutSale('${cmd.id}')" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-red-400 text-xs">
+                <button type="button" onclick="closeComandaWithoutSale('${escapeAttr(cmd.id)}')" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-red-400 text-xs">
                   ✕
                 </button>
               </div>
             </div>
 
-            ${cmd.notes ? `<p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">Obs: ${cmd.notes}</p>` : ''}
+            ${cmd.notes ? `<p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">Obs: ${escapeHtml(cmd.notes)}</p>` : ''}
 
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Escolher Cliente da Lista</label>
-              <select onchange="selectClientInsideComanda('${cmd.id}', this.value)" class="input-field text-xs">
+              <select onchange="selectClientInsideComanda('${escapeAttr(cmd.id)}', this.value)" class="input-field text-xs">
                 ${clientOptionsHtml}
               </select>
             </div>
@@ -2750,21 +3107,21 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Cliente</label>
-                <input type="text" value="${(cmd.clientName || '').replace(/"/g, '&quot;')}" onchange="updateComandaField('${cmd.id}', 'clientName', this.value)" class="input-field font-semibold" />
+                <input type="text" value="${escapeAttr(cmd.clientName || '')}" onchange="updateComandaField('${escapeAttr(cmd.id)}', 'clientName', this.value)" class="input-field font-semibold" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Funcionário</label>
-                <select onchange="updateComandaField('${cmd.id}', 'barberId', this.value)" class="input-field font-semibold">
+                <select onchange="updateComandaField('${escapeAttr(cmd.id)}', 'barberId', this.value)" class="input-field font-semibold">
                   ${barberOptionsHtml}
                 </select>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <select id="cmdSrvSelect-${cmd.id}" onchange="addComandaItemFromSelect('${cmd.id}', 'service')" class="input-field text-xs">
+              <select id="cmdSrvSelect-${escapeAttr(cmd.id)}" onchange="addComandaItemFromSelect('${escapeAttr(cmd.id)}', 'service')" class="input-field text-xs">
                 ${serviceOptionsHtml}
               </select>
-              <select id="cmdPrdSelect-${cmd.id}" onchange="addComandaItemFromSelect('${cmd.id}', 'product')" class="input-field text-xs">
+              <select id="cmdPrdSelect-${escapeAttr(cmd.id)}" onchange="addComandaItemFromSelect('${escapeAttr(cmd.id)}', 'product')" class="input-field text-xs">
                 ${productOptionsHtml}
               </select>
             </div>
@@ -2776,11 +3133,11 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Desconto (R$)</label>
-                <input type="number" min="0" step="1" value="${cmd.discount || 0}" onchange="updateComandaField('${cmd.id}', 'discount', this.value)" class="input-field font-mono-num" />
+                <input type="number" min="0" step="1" value="${Number(cmd.discount || 0)}" onchange="updateComandaField('${escapeAttr(cmd.id)}', 'discount', this.value)" class="input-field font-mono-num" />
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Pagamento</label>
-                <select onchange="updateComandaField('${cmd.id}', 'paymentMethod', this.value)" class="input-field font-semibold">
+                <select onchange="updateComandaField('${escapeAttr(cmd.id)}', 'paymentMethod', this.value)" class="input-field font-semibold">
                   ${paymentOptionsHtml}
                 </select>
               </div>
@@ -2804,7 +3161,7 @@
                 </div>
               ` : ''}
               <div class="flex justify-between text-emerald-400">
-                <span>Comissão (${barber.name})</span>
+                <span>Comissão (${escapeHtml(barber.name)})</span>
                 <span class="font-mono-num font-bold">${formatBRL(totals.commissionEarned)}</span>
               </div>
               <div class="flex justify-between items-center pt-1 border-t border-slate-800 text-sm font-bold text-white">
@@ -2814,10 +3171,10 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" onclick="finalizeComandaSale('${cmd.id}', false)" class="btn-accent py-2 rounded-xl text-xs">
+              <button type="button" onclick="finalizeComandaSale('${escapeAttr(cmd.id)}', false)" class="btn-accent py-2 rounded-xl text-xs">
                 Finalizar Comanda
               </button>
-              <button type="button" onclick="finalizeComandaSale('${cmd.id}', true)" class="py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">
+              <button type="button" onclick="finalizeComandaSale('${escapeAttr(cmd.id)}', true)" class="py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">
                 Finalizar + WhatsApp
               </button>
             </div>
@@ -2827,183 +3184,181 @@
     }
 
     function finalizeComandaSale(cmdId, sendWhatsApp) {
-  const idx = (appState.comandas || []).findIndex(c => c.id === cmdId);
-  if (idx === -1) return;
-  const cmd = appState.comandas[idx];
+      const idx = (appState.comandas || []).findIndex(c => c.id === cmdId);
+      if (idx === -1) return;
+      const cmd = appState.comandas[idx];
 
-  if (!cmd.items || cmd.items.length === 0) {
-    showToast('Adicione um item à comanda', 'error');
-    return;
-  }
+      if (!cmd.items || cmd.items.length === 0) {
+        showToast('Adicione um item à comanda', 'error');
+        return;
+      }
 
-  const clientName = (cmd.clientName || '').trim() || 'Cliente Balcão';
-  const barber = appState.barbers.find(b => b.id === cmd.barberId) || { id: cmd.barberId || '', name: cmd.barberName || '-' };
-  const totals = calculateComandaTotals(cmd);
-  const matchedClient = findClientByIdOrName(cmd.clientId, clientName);
+      const clientName = (cmd.clientName || '').trim() || 'Cliente Balcão';
+      const barber = appState.barbers.find(b => b.id === cmd.barberId) || { id: cmd.barberId || '', name: cmd.barberName || '-' };
+      const totals = calculateComandaTotals(cmd);
+      const matchedClient = findClientByIdOrName(cmd.clientId, clientName);
 
-  if (matchedClient && totals.planCutWillBeUsed) {
-    const currentRem = Number(matchedClient.cutsRemaining ?? (matchedClient.cutsTotal ?? 0));
-    matchedClient.cutsRemaining = Math.max(0, currentRem - 1);
-  }
+      if (matchedClient && totals.planCutWillBeUsed) {
+        const currentRem = Number(matchedClient.cutsRemaining ?? (matchedClient.cutsTotal ?? 0));
+        matchedClient.cutsRemaining = Math.max(0, currentRem - 1);
+      }
 
-  cmd.items.forEach(item => {
-    if (item.type === 'product') {
-      const prd = appState.products.find(p => p.id === item.refId);
-      if (prd) prd.stock = Math.max(0, prd.stock - item.qty);
-    }
-  });
+      cmd.items.forEach(item => {
+        if (item.type === 'product') {
+          const prd = appState.products.find(p => p.id === item.refId);
+          if (prd) prd.stock = Math.max(0, prd.stock - item.qty);
+        }
+      });
 
-  // Marca o agendamento correspondente como concluído para liberar a avaliação no app do cliente
-  const todayStr = getTodayStr();
-  const cmdPhoneDigits = String(cmd.clientPhone || matchedClient?.phone || '').replace(/\D/g, '');
-  const clientNameNorm = clientName.toLowerCase();
-  const serviceNames = cmd.items.filter(i => i.type !== 'product').map(i => i.name).join(', ');
+      const todayStr = getTodayStr();
+      const cmdPhoneDigits = String(cmd.clientPhone || matchedClient?.phone || '').replace(/\D/g, '');
+      const clientNameNorm = clientName.toLowerCase();
+      const serviceNames = cmd.items.filter(i => i.type !== 'product').map(i => i.name).join(', ');
 
-  let matchedApt = null;
-  if (Array.isArray(appState.appointments)) {
-    matchedApt = appState.appointments.find(a => {
-      if (!a || a.status === 'cancelado' || a.status === 'cancelled') return false;
-      if (cmd.appointmentId && a.id === cmd.appointmentId) return true;
-      const aptPhoneDigits = String(a.clientPhone || '').replace(/\D/g, '');
-      const samePhone = cmdPhoneDigits && aptPhoneDigits && (aptPhoneDigits.endsWith(cmdPhoneDigits) || cmdPhoneDigits.endsWith(aptPhoneDigits));
-      const sameName = String(a.clientName || '').trim().toLowerCase() === clientNameNorm;
-      const sameBarber = !barber.id || !a.barberId || a.barberId === barber.id;
-      return (samePhone || sameName) && sameBarber && (!a.date || a.date === todayStr);
-    });
+      let matchedApt = null;
+      if (Array.isArray(appState.appointments)) {
+        matchedApt = appState.appointments.find(a => {
+          if (!a || a.status === 'cancelado' || a.status === 'cancelled') return false;
+          if (cmd.appointmentId && a.id === cmd.appointmentId) return true;
+          const aptPhoneDigits = String(a.clientPhone || '').replace(/\D/g, '');
+          const samePhone = cmdPhoneDigits && aptPhoneDigits && (aptPhoneDigits.endsWith(cmdPhoneDigits) || cmdPhoneDigits.endsWith(aptPhoneDigits));
+          const sameName = String(a.clientName || '').trim().toLowerCase() === clientNameNorm;
+          const sameBarber = !barber.id || !a.barberId || a.barberId === barber.id;
+          return (samePhone || sameName) && sameBarber && (!a.date || a.date === todayStr);
+        });
 
-    if (matchedApt) {
-      matchedApt.status = 'concluido';
-      matchedApt.reviewed = false;
-      matchedApt.completedAt = new Date().toISOString();
-    } else if (clientNameNorm !== 'cliente balcão' || cmdPhoneDigits) {
-      const nowTime = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
-      matchedApt = {
-        id: 'apt-cmd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        if (matchedApt) {
+          matchedApt.status = 'concluido';
+          matchedApt.reviewed = false;
+          matchedApt.completedAt = new Date().toISOString();
+        } else if (clientNameNorm !== 'cliente balcão' || cmdPhoneDigits) {
+          const nowTime = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+          matchedApt = {
+            id: 'apt-cmd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            clientName,
+            clientPhone: cmd.clientPhone || matchedClient?.phone || '',
+            barberId: barber.id,
+            barberName: barber.name,
+            serviceName: serviceNames || cmd.items[0].name,
+            price: totals.total,
+            date: todayStr,
+            time: nowTime,
+            status: 'concluido',
+            reviewed: false,
+            completedAt: new Date().toISOString(),
+            source: 'comanda-pdv'
+          };
+          appState.appointments.push(matchedApt);
+        }
+      }
+
+      const now = new Date();
+      appState.sales.unshift({
+        id: 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        date: todayStr,
+        time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
         clientName,
-        clientPhone: cmd.clientPhone || matchedClient?.phone || '',
+        clientPhone: cmd.clientPhone || matchedClient?.phone || matchedApt?.clientPhone || '',
         barberId: barber.id,
         barberName: barber.name,
-        serviceName: serviceNames || cmd.items[0].name,
-        price: totals.total,
-        date: todayStr,
-        time: nowTime,
-        status: 'concluido',
-        reviewed: false,
-        completedAt: new Date().toISOString(),
-        source: 'comanda-pdv'
-      };
-      appState.appointments.push(matchedApt);
+        items: JSON.parse(JSON.stringify(cmd.items)),
+        paymentMethod: totals.method,
+        total: totals.total,
+        netTotal: totals.netTotal,
+        commissionEarned: totals.commissionEarned
+      });
+
+      appState.comandas.splice(idx, 1);
+      const cutMsg = matchedClient && totals.planCutWillBeUsed
+        ? ` • 1 corte descontado (${matchedClient.cutsRemaining} restantes)`
+        : '';
+      saveState(true, `Venda finalizada: ${clientName} (${formatBRL(totals.total)})${cutMsg}`);
+
+      if (sendWhatsApp) {
+        const itemsText = cmd.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+        const msg = compileTemplate(appState.settings.tplReceipt, {
+          cliente: clientName,
+          itens: itemsText,
+          pagamento: totals.method,
+          valor: formatBRL(totals.total),
+          barbeiro: barber.name,
+          barbearia: appState.settings.shopName
+        });
+        const phoneClean = (cmd.clientPhone || matchedClient?.phone || matchedApt?.clientPhone || '').replace(/\D/g, '');
+        const targetWa = phoneClean ? (phoneClean.startsWith('55') ? phoneClean : '55' + phoneClean) : '';
+        window.open(targetWa ? `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      }
+
+      renderPDVTab();
+      if (currentTab === 'clientes') renderClientsTab();
+      if (currentTab === 'admin') renderAdminDashboard();
+      showToast(matchedClient && totals.planCutWillBeUsed ? `1 corte descontado de ${matchedClient.name}` : 'Comanda finalizada');
     }
-  }
-
-  const now = new Date();
-  appState.sales.unshift({
-    id: 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-    date: todayStr,
-    time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
-    clientName,
-    clientPhone: cmd.clientPhone || matchedClient?.phone || matchedApt?.clientPhone || '',
-    barberId: barber.id,
-    barberName: barber.name,
-    items: structuredClone(cmd.items),
-    paymentMethod: totals.method,
-    total: totals.total,
-    netTotal: totals.netTotal,
-    commissionEarned: totals.commissionEarned
-  });
-
-  appState.comandas.splice(idx, 1);
-  const cutMsg = matchedClient && totals.planCutWillBeUsed
-    ? ` • 1 corte descontado (${matchedClient.cutsRemaining} restantes)`
-    : '';
-  saveState(true, `Venda finalizada: ${clientName} (${formatBRL(totals.total)})${cutMsg}`);
-
-  if (sendWhatsApp) {
-    const itemsText = cmd.items.map(i => `${i.qty}x ${i.name}`).join(', ');
-    const msg = compileTemplate(appState.settings.tplReceipt, {
-      cliente: clientName,
-      itens: itemsText,
-      pagamento: totals.method,
-      valor: formatBRL(totals.total),
-      barbeiro: barber.name,
-      barbearia: appState.settings.shopName
-    });
-    const phoneClean = (cmd.clientPhone || matchedClient?.phone || matchedApt?.clientPhone || '').replace(/\D/g, '');
-    const targetWa = phoneClean ? (phoneClean.startsWith('55') ? phoneClean : '55' + phoneClean) : '';
-    window.open(targetWa ? `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-  }
-
-  renderPDVTab();
-  if (currentTab === 'clientes') renderClientsTab();
-  showToast(matchedClient && totals.planCutWillBeUsed ? `1 corte descontado de ${matchedClient.name}` : 'Comanda finalizada • Avaliação liberada ao cliente');
-}
 
     function playReviewAlertSound() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
 
-    const ctx = new AudioCtx();
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(880, now);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.19);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1174.66, now + 0.22);
+        gain2.gain.setValueAtTime(0.001, now + 0.22);
+        gain2.gain.exponentialRampToValueAtTime(0.2, now + 0.24);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.22);
+        osc2.stop(now + 0.46);
+
+        setTimeout(() => {
+          ctx.close().catch(() => {});
+        }, 600);
+      } catch (_) {}
     }
 
-    const now = ctx.currentTime;
+    function triggerBrowserNotificationIfPossible(apt) {
+      if (!apt || !apt.id) return;
+      const lastNotified = localStorage.getItem(NOTIFIED_APT_KEY);
+      if (lastNotified === apt.id) return;
+      localStorage.setItem(NOTIFIED_APT_KEY, apt.id);
 
-    // Primeiro toque
-    const osc1 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(880, now);
-    gain1.gain.setValueAtTime(0.001, now);
-    gain1.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
-    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc1.connect(gain1);
-    gain1.connect(ctx.destination);
-    osc1.start(now);
-    osc1.stop(now + 0.19);
+      const shopName = appState.settings?.shopName || 'BARBER PRO';
+      const bodyText = `Seu atendimento de ${apt.serviceName} com ${apt.barberName} foi finalizado. Toque para avaliar!`;
 
-    // Segundo toque (confirmação)
-    const osc2 = ctx.createOscillator();
-    const gain2 = ctx.createGain();
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(1174.66, now + 0.22);
-    gain2.gain.setValueAtTime(0.001, now + 0.22);
-    gain2.gain.exponentialRampToValueAtTime(0.2, now + 0.24);
-    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-    osc2.connect(gain2);
-    gain2.connect(ctx.destination);
-    osc2.start(now + 0.22);
-    osc2.stop(now + 0.46);
+      playReviewAlertSound();
+      showToast('Atendimento finalizado! Avalie como foi o atendimento.');
 
-    setTimeout(() => {
-      ctx.close().catch(() => {});
-    }, 600);
-  } catch (_) {}
-}
-
-function triggerBrowserNotificationIfPossible(apt) {
-  if (!apt || !apt.id) return;
-  const lastNotified = localStorage.getItem(NOTIFIED_APT_KEY);
-  if (lastNotified === apt.id) return;
-  localStorage.setItem(NOTIFIED_APT_KEY, apt.id);
-
-  const shopName = appState.settings?.shopName || 'BARBER PRO';
-  const bodyText = `Seu atendimento de ${apt.serviceName} com ${apt.barberName} foi finalizado. Toque para avaliar!`;
-
-  playReviewAlertSound();
-  showToast('Atendimento finalizado! Avalie como foi o atendimento.');
-
-  if ('Notification' in window && Notification.permission === 'granted') {
-    try {
-      new Notification(`${shopName} — Atendimento finalizado`, {
-        body: bodyText
-      });
-    } catch (_) {}
-  } else if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission().catch(() => {});
-  }
-}
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`${shopName} — Atendimento finalizado`, {
+            body: bodyText
+          });
+        } catch (_) {}
+      } else if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
 
     // CAIXA & COMISSÕES
     function renderAdminDashboard() {
@@ -3011,12 +3366,12 @@ function triggerBrowserNotificationIfPossible(apt) {
       const currentMonth = today.slice(0, 7);
 
       const todaySales = appState.sales.filter(s => s.date === today);
-      const monthSales = appState.sales.filter(s => s.date.startsWith(currentMonth));
+      const monthSales = appState.sales.filter(s => (s.date || '').startsWith(currentMonth));
 
-      const revToday = todaySales.reduce((acc, s) => acc + s.total, 0);
-      const revMonth = monthSales.reduce((acc, s) => acc + s.total, 0);
-      const netRevMonth = monthSales.reduce((acc, s) => acc + (s.netTotal ?? s.total), 0);
-      const commMonth = monthSales.reduce((acc, s) => acc + (s.commissionEarned || 0), 0);
+      const revToday = todaySales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const revMonth = monthSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const netRevMonth = monthSales.reduce((acc, s) => acc + Number(s.netTotal ?? s.total ?? 0), 0);
+      const commMonth = monthSales.reduce((acc, s) => acc + Number(s.commissionEarned || 0), 0);
       const netProfit = Math.max(0, netRevMonth - commMonth);
       const avgTicket = monthSales.length ? revMonth / monthSales.length : 0;
 
@@ -3029,13 +3384,13 @@ function triggerBrowserNotificationIfPossible(apt) {
 
       document.getElementById('admBarberCommissionTable').innerHTML = appState.barbers.map(b => {
         const bSales = monthSales.filter(s => s.barberId === b.id);
-        const generated = bSales.reduce((acc, s) => acc + s.total, 0);
-        const comm = bSales.reduce((acc, s) => acc + (s.commissionEarned || 0), 0);
+        const generated = bSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+        const comm = bSales.reduce((acc, s) => acc + Number(s.commissionEarned || 0), 0);
         return `
           <tr>
-            <td class="py-2 px-2 font-semibold text-white">${b.name}</td>
-            <td class="py-2 px-2 text-slate-400">${b.specialty}</td>
-            <td class="py-2 px-2 font-mono-num text-slate-300">${b.commission}%</td>
+            <td class="py-2 px-2 font-semibold text-white">${escapeHtml(b.name)}</td>
+            <td class="py-2 px-2 text-slate-400">${escapeHtml(b.specialty)}</td>
+            <td class="py-2 px-2 font-mono-num text-slate-300">${Number(b.commission || 0)}%</td>
             <td class="py-2 px-2 font-mono-num text-slate-300">${bSales.length}</td>
             <td class="py-2 px-2 font-mono-num text-white">${formatBRL(generated)}</td>
             <td class="py-2 px-2 font-mono-num font-bold text-amber-400">${formatBRL(comm)}</td>
@@ -3045,14 +3400,14 @@ function triggerBrowserNotificationIfPossible(apt) {
 
       document.getElementById('admProductsList').innerHTML = appState.products.map(p => {
         const imgBox = p.photoDataUrl
-          ? `<img src="${p.photoDataUrl}" alt="${p.name}" class="w-11 h-11 rounded-xl object-cover shrink-0" />`
+          ? `<img src="${p.photoDataUrl}" alt="${escapeAttr(p.name)}" class="w-11 h-11 rounded-xl object-cover shrink-0" />`
           : `<div class="w-11 h-11 rounded-xl bg-[#0E1420] flex items-center justify-center text-base shrink-0">🧴</div>`;
         return `
           <div class="flex items-center gap-2.5 p-2.5 box-inset text-xs">
             ${imgBox}
             <div class="min-w-0">
-              <p class="font-semibold text-white truncate">${p.name}</p>
-              <p class="text-slate-400 font-mono-num">${formatBRL(p.price)} • <span class="${p.stock <= 3 ? 'text-red-400 font-bold' : 'text-accent'}">Estoque: ${p.stock}</span></p>
+              <p class="font-semibold text-white truncate">${escapeHtml(p.name)}</p>
+              <p class="text-slate-400 font-mono-num">${formatBRL(p.price)} • <span class="${p.stock <= 3 ? 'text-red-400 font-bold' : 'text-accent'}">Estoque: ${Number(p.stock || 0)}</span></p>
             </div>
           </div>
         `;
@@ -3061,11 +3416,11 @@ function triggerBrowserNotificationIfPossible(apt) {
       document.getElementById('salesHistoryCount').textContent = `${appState.sales.length} registros`;
       document.getElementById('admSalesTable').innerHTML = appState.sales.slice(0, 20).map(sale => `
         <tr>
-          <td class="py-2 px-2 font-mono-num text-slate-400 whitespace-nowrap">${formatDateBR(sale.date)} ${sale.time}</td>
-          <td class="py-2 px-2 font-semibold text-white truncate max-w-[130px]">${sale.clientName}</td>
-          <td class="py-2 px-2 text-slate-300">${sale.barberName}</td>
-          <td class="py-2 px-2 text-slate-400 truncate max-w-[160px]">${sale.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</td>
-          <td class="py-2 px-2 text-slate-300">${sale.paymentMethod}</td>
+          <td class="py-2 px-2 font-mono-num text-slate-400 whitespace-nowrap">${formatDateBR(sale.date)} ${escapeHtml(sale.time)}</td>
+          <td class="py-2 px-2 font-semibold text-white truncate max-w-[130px]">${escapeHtml(sale.clientName)}</td>
+          <td class="py-2 px-2 text-slate-300">${escapeHtml(sale.barberName)}</td>
+          <td class="py-2 px-2 text-slate-400 truncate max-w-[160px]">${(sale.items || []).map(i => `${Number(i.qty)}x ${escapeHtml(i.name)}`).join(', ')}</td>
+          <td class="py-2 px-2 text-slate-300">${escapeHtml(sale.paymentMethod)}</td>
           <td class="py-2 px-2 font-mono-num text-amber-400 whitespace-nowrap">${formatBRL(sale.commissionEarned || 0)}</td>
           <td class="py-2 px-2 font-mono-num font-bold text-accent whitespace-nowrap">${formatBRL(sale.netTotal ?? sale.total)}</td>
         </tr>
@@ -3123,20 +3478,20 @@ function triggerBrowserNotificationIfPossible(apt) {
 
       listEl.innerHTML = appState.products.map(p => {
         const photoHtml = p.photoDataUrl
-          ? `<img src="${p.photoDataUrl}" alt="${p.name}" class="w-12 h-12 rounded-xl object-cover shrink-0" />`
+          ? `<img src="${p.photoDataUrl}" alt="${escapeAttr(p.name)}" class="w-12 h-12 rounded-xl object-cover shrink-0" />`
           : `<div class="w-12 h-12 rounded-xl bg-[#0E1420] flex items-center justify-center text-lg shrink-0">🧴</div>`;
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 box-inset">
             <div class="flex items-center gap-2.5 min-w-0">
               ${photoHtml}
               <div class="min-w-0">
-                <p class="font-semibold text-xs sm:text-sm text-white truncate">${p.name}</p>
-                <p class="text-xs text-slate-400 font-mono-num">${formatBRL(p.price)} • <span class="${p.stock <= 3 ? 'text-red-400 font-bold' : 'text-accent'}">Estoque: ${p.stock}</span></p>
+                <p class="font-semibold text-xs sm:text-sm text-white truncate">${escapeHtml(p.name)}</p>
+                <p class="text-xs text-slate-400 font-mono-num">${formatBRL(p.price)} • <span class="${p.stock <= 3 ? 'text-red-400 font-bold' : 'text-accent'}">Estoque: ${Number(p.stock || 0)}</span></p>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="editProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✎</button>
-              <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 text-xs">✕</button>
+              <button type="button" onclick="editProduct('${escapeAttr(p.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✎</button>
+              <button type="button" onclick="deleteProduct('${escapeAttr(p.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 text-xs">✕</button>
             </div>
           </div>
         `;
@@ -3234,6 +3589,7 @@ function triggerBrowserNotificationIfPossible(apt) {
       }
       if (subName === 'produtos') renderCfgProductsList();
       if (subName === 'comissoes') renderServiceCommissionsMatrix();
+      if (subName === 'sistema') updateClientBookingLinkUI();
       if (subName === 'funcionarios') renderCfgBarbersList();
     }
 
@@ -3241,7 +3597,7 @@ function triggerBrowserNotificationIfPossible(apt) {
       const sel = document.getElementById('cfgCommBarberSelect');
       const curBarberId = sel.value;
       sel.innerHTML = appState.barbers.map(b =>
-        `<option value="${b.id}">${b.name} (Padrão: ${b.commission}%)</option>`
+        `<option value="${escapeAttr(b.id)}">${escapeHtml(b.name)} (Padrão: ${Number(b.commission || 0)}%)</option>`
       ).join('');
       if (curBarberId && appState.barbers.some(b => b.id === curBarberId)) {
         sel.value = curBarberId;
@@ -3256,11 +3612,11 @@ function triggerBrowserNotificationIfPossible(apt) {
 
       listEl.innerHTML = appState.services.map(srv => {
         const rate = getCommissionRate(selectedBarberId, srv.id);
-        const estimatedValue = srv.price * (rate / 100);
+        const estimatedValue = Number(srv.price || 0) * (rate / 100);
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 box-inset">
             <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-semibold text-white truncate">${srv.name}</p>
+              <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(srv.name)}</p>
               <p class="text-xs text-slate-400 font-mono-num">Valor: ${formatBRL(srv.price)} • Comissão: <span class="text-accent font-bold">${formatBRL(estimatedValue)}</span></p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -3270,7 +3626,7 @@ function triggerBrowserNotificationIfPossible(apt) {
                 max="100"
                 step="0.5"
                 value="${rate}"
-                onchange="updateServiceCommissionInput('${selectedBarberId}', '${srv.id}', this.value)"
+                onchange="updateServiceCommissionInput('${escapeAttr(selectedBarberId)}', '${escapeAttr(srv.id)}', this.value)"
                 class="input-field !w-16 text-right font-mono-num font-bold text-accent"
               />
               <span class="text-xs text-slate-400">%</span>
@@ -3305,6 +3661,8 @@ function triggerBrowserNotificationIfPossible(apt) {
       document.getElementById('cfgShopInstagram').value = s.shopInstagram || '';
       document.getElementById('cfgShopAddress').value = s.shopAddress || '';
       document.getElementById('cfgShopPix').value = s.shopPix || '';
+      const baseUrlInput = document.getElementById('cfgPublicBaseUrl');
+      if (baseUrlInput) baseUrlInput.value = s.publicBaseUrl || '';
       document.getElementById('cfgAccentColor').value = s.accentColor;
 
       const previewImg = document.getElementById('cfgLogoPreviewImg');
@@ -3331,6 +3689,8 @@ function triggerBrowserNotificationIfPossible(apt) {
         coverPreviewEmpty.classList.remove('hidden');
       }
 
+      updateClientBookingLinkUI();
+
       document.getElementById('cfgOpenTime').value = s.openTime;
       document.getElementById('cfgCloseTime').value = s.closeTime;
       document.getElementById('cfgSlotInterval').value = String(s.slotInterval);
@@ -3352,8 +3712,8 @@ function triggerBrowserNotificationIfPossible(apt) {
         const checked = s.paymentMethods.includes(pm);
         return `
           <label class="flex items-center gap-2 p-2 box-inset cursor-pointer text-xs">
-            <input type="checkbox" class="cfg-payment-cb accent-emerald-400 w-3.5 h-3.5" value="${pm}" ${checked ? 'checked' : ''} />
-            <span class="text-slate-200 truncate">${pm}</span>
+            <input type="checkbox" class="cfg-payment-cb accent-emerald-400 w-3.5 h-3.5" value="${escapeAttr(pm)}" ${checked ? 'checked' : ''} />
+            <span class="text-slate-200 truncate">${escapeHtml(pm)}</span>
           </label>
         `;
       }).join('');
@@ -3418,80 +3778,80 @@ function triggerBrowserNotificationIfPossible(apt) {
     }
 
     function compressCoverImage(dataUrl, maxWidth = 1100, quality = 0.72) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = function() {
-      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-      const width = Math.max(1, Math.round(img.width * scale));
-      const height = Math.max(1, Math.round(img.height * scale));
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = function() {
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const width = Math.max(1, Math.round(img.width * scale));
+          const height = Math.max(1, Math.round(img.height * scale));
 
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
 
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
 
-      resolve(canvas.toDataURL('image/jpeg', quality));
-    };
-    img.onerror = function() {
-      reject(new Error('Falha ao decodificar imagem de capa'));
-    };
-    img.src = dataUrl;
-  });
-}
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = function() {
+          reject(new Error('Falha ao decodificar imagem de capa'));
+        };
+        img.src = dataUrl;
+      });
+    }
 
-function handleCoverUpload(event) {
-  const file = event?.target?.files?.[0];
-  if (!file) return;
+    function handleCoverUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
 
-  if (file.size > 5 * 1024 * 1024) {
-    showToast('Tamanho máximo de 5MB para capa', 'error');
-    event.target.value = '';
-    return;
-  }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Tamanho máximo de 5MB para capa', 'error');
+        event.target.value = '';
+        return;
+      }
 
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    try {
-      const rawDataUrl = e.target.result;
-      const compressedCover = await compressCoverImage(rawDataUrl, 1100, 0.72);
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const rawDataUrl = e.target.result;
+          const compressedCover = await compressCoverImage(rawDataUrl, 1100, 0.72);
 
+          appState.settings = {
+            ...(appState.settings || {}),
+            coverDataUrl: compressedCover
+          };
+
+          saveState(true, 'Capa atualizada');
+          applyThemeAndBrand();
+          renderSettingsForm();
+          showToast('Capa atualizada');
+        } catch (err) {
+          console.error('Erro ao processar capa:', err);
+          showToast('Erro ao processar a capa', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.onerror = function() {
+        showToast('Erro ao ler arquivo de capa', 'error');
+        event.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeUploadedCover() {
       appState.settings = {
         ...(appState.settings || {}),
-        coverDataUrl: compressedCover
+        coverDataUrl: ''
       };
-
-      saveState(true, 'Capa atualizada');
+      const input = document.getElementById('cfgCoverFileInput');
+      if (input) input.value = '';
+      saveState(true, 'Capa removida');
       applyThemeAndBrand();
       renderSettingsForm();
-      showToast('Capa atualizada');
-    } catch (err) {
-      console.error('Erro ao processar capa:', err);
-      showToast('Erro ao processar a capa', 'error');
-    } finally {
-      event.target.value = '';
+      showToast('Capa removida');
     }
-  };
-  reader.onerror = function() {
-    showToast('Erro ao ler arquivo de capa', 'error');
-    event.target.value = '';
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeUploadedCover() {
-  appState.settings = {
-    ...(appState.settings || {}),
-    coverDataUrl: ''
-  };
-  const input = document.getElementById('cfgCoverFileInput');
-  if (input) input.value = '';
-  saveState(true, 'Capa removida');
-  applyThemeAndBrand();
-  renderSettingsForm();
-  showToast('Capa removida');
-}
 
     function renderCfgServicesList() {
       document.getElementById('cfgServicesList').innerHTML = appState.services.map(s => {
@@ -3499,13 +3859,13 @@ function removeUploadedCover() {
         return `
           <div class="flex items-center justify-between p-2.5 box-inset text-xs gap-2">
             <div class="min-w-0">
-              <p class="font-semibold text-sm text-white truncate">${s.name}</p>
-              <p class="text-slate-400 font-mono-num">${formatBRL(s.price)} • ${s.duration} min${!isActive ? ' • Pausado' : ''}</p>
+              <p class="font-semibold text-sm text-white truncate">${escapeHtml(s.name)}</p>
+              <p class="text-slate-400 font-mono-num">${formatBRL(s.price)} • ${Number(s.duration || 30)} min${!isActive ? ' • Pausado' : ''}</p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="toggleServiceActive('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">${isActive ? 'Pausar' : 'Ativar'}</button>
-              <button onclick="editService('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✎</button>
-              <button onclick="deleteService('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 text-xs">✕</button>
+              <button type="button" onclick="toggleServiceActive('${escapeAttr(s.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">${isActive ? 'Pausar' : 'Ativar'}</button>
+              <button type="button" onclick="editService('${escapeAttr(s.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✎</button>
+              <button type="button" onclick="deleteService('${escapeAttr(s.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 text-xs">✕</button>
             </div>
           </div>
         `;
@@ -3585,13 +3945,13 @@ function removeUploadedCover() {
         return `
           <div class="flex items-center justify-between p-2.5 box-inset text-xs gap-2">
             <div class="min-w-0">
-              <p class="font-semibold text-sm text-white truncate">${b.name}</p>
-              <p class="text-slate-400">${b.specialty} • Comissão padrão: <span class="text-accent font-mono-num font-bold">${b.commission}%</span>${!isActive ? ' • Pausado' : ''}</p>
+              <p class="font-semibold text-sm text-white truncate">${escapeHtml(b.name)}</p>
+              <p class="text-slate-400">${escapeHtml(b.specialty)} • Comissão padrão: <span class="text-accent font-mono-num font-bold">${Number(b.commission || 0)}%</span>${!isActive ? ' • Pausado' : ''}</p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="toggleBarberActive('${b.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">${isActive ? 'Pausar' : 'Ativar'}</button>
-              <button onclick="editBarber('${b.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✎</button>
-              <button onclick="deleteBarber('${b.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 text-xs">✕</button>
+              <button type="button" onclick="toggleBarberActive('${escapeAttr(b.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">${isActive ? 'Pausar' : 'Ativar'}</button>
+              <button type="button" onclick="editBarber('${escapeAttr(b.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✎</button>
+              <button type="button" onclick="deleteBarber('${escapeAttr(b.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 text-xs">✕</button>
             </div>
           </div>
         `;
@@ -3677,6 +4037,7 @@ function removeUploadedCover() {
         shopInstagram: document.getElementById('cfgShopInstagram').value.trim(),
         shopAddress: document.getElementById('cfgShopAddress').value.trim(),
         shopPix: document.getElementById('cfgShopPix').value.trim(),
+        publicBaseUrl: document.getElementById('cfgPublicBaseUrl')?.value.trim() || '',
         accentColor: document.getElementById('cfgAccentColor').value,
         openTime: document.getElementById('cfgOpenTime').value || '09:00',
         closeTime: document.getElementById('cfgCloseTime').value || '20:00',
@@ -3695,7 +4056,7 @@ function removeUploadedCover() {
         adminPin: document.getElementById('cfgAdminPin').value.trim()
       };
 
-      saveState(true);
+      saveState(true, 'Configurações atualizadas');
       applyThemeAndBrand();
       renderServiceCommissionsMatrix();
       showToast('Configurações salvas');
@@ -3719,17 +4080,16 @@ function removeUploadedCover() {
         try {
           const imported = JSON.parse(e.target.result);
           if (!imported.settings || !imported.services) throw new Error('Invalid');
-          appState = imported;
-          if (!Array.isArray(appState.clients)) appState.clients = [];
-          if (!Array.isArray(appState.monthlyPlans)) appState.monthlyPlans = [];
-          if (!Array.isArray(appState.comandas)) appState.comandas = [];
+          appState = normalizeState(imported);
           knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
-          saveState(true);
+          saveState(true, 'Backup importado');
           applyThemeAndBrand();
           renderSettingsForm();
           showToast('Backup importado');
         } catch {
           showToast('Arquivo JSON inválido', 'error');
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
@@ -3741,23 +4101,31 @@ function removeUploadedCover() {
       appState.comandas = [];
       appState.sales = [];
       knownAppointmentIds.clear();
-      saveState(true);
+      saveState(true, 'Agenda e caixa zerados');
+      if (currentTab === 'agendamento') renderAgendamentoTab();
+      if (currentTab === 'pdv') renderPDVTab();
+      if (currentTab === 'admin') renderAdminDashboard();
       showToast('Agenda e caixa zerados');
     }
 
     function factoryResetSystem() {
       if (!confirm('Restaurar todas as configurações para o padrão?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      appState = seedDemo(structuredClone(DEFAULT_STATE));
+      localStorage.removeItem(getStorageKey());
+      appState = seedDemo(cloneDefault());
       knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
-      saveState(true);
+      saveState(true, 'Sistema restaurado para o padrão');
       applyThemeAndBrand();
       renderSettingsForm();
       showToast('Sistema restaurado');
     }
 
-    // 👉 COLE O Object.assign(window, { ... }) AQUI:
     Object.assign(window, {
+      setAuthMode,
+      handleAuthSubmit,
+      logoutShopAccount,
+      copyClientBookingLink,
+      updateClientBookingLinkUI,
+      handlePublicBaseUrlInput,
       switchTab,
       openQuickWalkInModal,
       closeQuickWalkInModal,
@@ -3831,27 +4199,97 @@ function removeUploadedCover() {
       deleteBarber
     });
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    onAuthStateChanged(auth, async (user) => {
+      const authGate = document.getElementById('authGateScreen');
+
+      if (!user) {
+        currentShopUid = null;
+        firestoreDocRef = null;
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        setSyncStatus('live');
+        updateClientBookingLinkUI();
+        if (authGate) authGate.classList.remove('hidden');
+        return;
+      }
+
+      currentShopUid = user.uid;
+      firestoreDocRef = doc(db, "barbearias", user.uid);
+      setupBroadcastChannel();
+      setSyncStatus('live');
+      updateClientBookingLinkUI();
+
+      const emailLabel = document.getElementById('cfgAccountEmailLabel');
+      if (emailLabel) emailLabel.textContent = user.email || user.uid;
+
       try {
         const snap = await getDoc(firestoreDocRef);
         if (snap.exists() && snap.data()?.state) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(snap.data().state));
-          appState = loadState();
+          const normalizedRemote = normalizeState(snap.data().state);
+          localStorage.setItem(getStorageKey(), JSON.stringify(normalizedRemote));
+          appState = normalizedRemote;
           knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
         } else {
+          const freshState = seedDemo(cloneDefault());
+          if (pendingNewShopName) {
+            freshState.settings.shopName = pendingNewShopName;
+            pendingNewShopName = '';
+          }
+          appState = freshState;
+          knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
+          const cleanFresh = sanitizeForFirestore(appState);
+          localStorage.setItem(getStorageKey(), JSON.stringify(cleanFresh));
           await setDoc(firestoreDocRef, {
-            state: appState,
+            ownerEmail: user.email || '',
+            state: cleanFresh,
             criadoEm: serverTimestamp(),
             atualizadoEm: serverTimestamp()
           });
         }
       } catch (err) {
-        console.error("Erro ao carregar dados iniciais do Firestore:", err);
+        console.error("Erro ao carregar dados da barbearia no Firestore:", err);
+        setSyncStatus('error');
+        appState = loadState();
+        knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
       }
 
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      unsubscribeSnapshot = onSnapshot(firestoreDocRef, (snapshot) => {
+        if (!snapshot.exists()) return;
+        const remoteData = snapshot.data();
+        if (!remoteData || !remoteData.state) return;
+
+        const normalizedRemote = normalizeState(remoteData.state);
+        const serializedRemote = JSON.stringify(normalizedRemote);
+        const serializedLocal = localStorage.getItem(getStorageKey());
+        if (serializedRemote === serializedLocal) {
+          setSyncStatus('live');
+          return;
+        }
+
+        isApplyingRemoteSnapshot = true;
+        try {
+          localStorage.setItem(getStorageKey(), serializedRemote);
+          setSyncStatus('live');
+          handleRealtimeUpdate(remoteData.ultimoEvento || '');
+        } finally {
+          isApplyingRemoteSnapshot = false;
+        }
+      }, (err) => {
+        console.error("Erro no listener em tempo real:", err);
+        setSyncStatus('error');
+      });
+
+      if (authGate) authGate.classList.add('hidden');
       applyThemeAndBrand();
       switchTab('inicio');
-      setInterval(updateSyncClock, 1000);
+
+      if (!clockIntervalStarted) {
+        clockIntervalStarted = true;
+        setInterval(updateSyncClock, 1000);
+      }
     });
   </script>
 </body>
