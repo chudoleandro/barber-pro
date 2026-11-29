@@ -11,194 +11,478 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --accent: #00FF9C;
-      --accent-rgb: 0, 255, 156;
-      --blue: #3B82F6;
-      --bg-main: #060911;
-      --bg-card: rgba(13, 20, 34, 0.86);
-      --border-color: rgba(148, 163, 184, 0.14);
-    }
+  :root {
+    --accent: #00FF9C;
+    --accent-rgb: 0, 255, 156;
+    --xmas-red: #EF4444;
+    --xmas-gold: #FBBF24;
+    --xmas-emerald: #10B981;
+    --blue: #3B82F6;
+    --bg-main: #060911;
+    --bg-card: rgba(13, 20, 34, 0.88);
+    --border-color: rgba(148, 163, 184, 0.14);
+  }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Inter', sans-serif;
-      max-width: 100%;
-    }
+  * {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+    max-width: 100%;
+  }
 
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-    }
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
 
-    html, body {
-      background-color: var(--bg-main);
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.11), transparent 46%),
-        radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.07), transparent 40%);
-      color: #F8FAFC;
-      min-height: 100dvh;
-      max-width: 100vw;
-      overflow-x: hidden;
-      font-size: 14px;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
+  html, body {
+    background-color: var(--bg-main);
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.11), transparent 46%),
+      radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.07), transparent 40%);
+    color: #F8FAFC;
+    min-height: 100dvh;
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    .text-accent { color: var(--accent) !important; }
-    .bg-accent { background-color: var(--accent) !important; }
+  .text-accent { color: var(--accent) !important; }
+  .bg-accent { background-color: var(--accent) !important; }
 
-    .btn-accent {
-      background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 82%, #ffffff) 100%);
-      color: #05080E;
-      font-weight: 700;
-      box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.18);
-      transition: filter 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
-    }
-    .btn-accent:hover {
-      filter: brightness(1.05);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.25);
-    }
-    .btn-accent:active {
-      transform: translateY(0);
-    }
+  .btn-accent {
+    background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 82%, #ffffff) 100%);
+    color: #05080E;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.18);
+    transition: filter 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+  }
+  .btn-accent:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.25);
+  }
+  .btn-accent:active {
+    transform: translateY(0);
+  }
 
-    .card-panel {
-      background: var(--bg-card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
-      min-width: 0;
-    }
+  /* Botão corporativo natalino */
+  .btn-xmas-pro {
+    position: relative;
+    background: linear-gradient(135deg, #B91C1C 0%, #991B1B 58%, #B45309 100%);
+    color: #FFFFFF;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border: 1px solid rgba(251, 191, 36, 0.34);
+    box-shadow:
+      0 8px 22px -6px rgba(185, 28, 28, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-xmas-pro:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    border-color: rgba(251, 191, 36, 0.55);
+    box-shadow:
+      0 12px 26px -6px rgba(185, 28, 28, 0.5),
+      0 0 18px -4px rgba(251, 191, 36, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .btn-xmas-pro:active {
+    transform: translateY(0);
+  }
 
-    .card-interactive {
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .card-interactive:hover {
-      transform: translateY(-2px);
-      border-color: rgba(var(--accent-rgb), 0.42);
-      box-shadow: 0 16px 36px -14px rgba(var(--accent-rgb), 0.16);
-    }
+  .card-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    min-width: 0;
+  }
 
-    .box-inset {
-      background-color: rgba(7, 11, 20, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.1);
-      border-radius: 12px;
-    }
+  .xmas-pro-card {
+    background: linear-gradient(180deg, rgba(15, 23, 38, 0.96) 0%, rgba(10, 15, 26, 0.98) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.22);
+    border-radius: 20px;
+    box-shadow:
+      0 24px 60px -15px rgba(0, 0, 0, 0.8),
+      0 0 45px -12px rgba(251, 191, 36, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
 
-    .input-field {
-      background-color: rgba(7, 11, 20, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      color: #F8FAFC;
-      border-radius: 10px;
-      padding: 0.54rem 0.72rem;
-      width: 100%;
-      font-size: 13.5px;
-      outline: none;
-      min-width: 0;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .input-field:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.15);
-    }
+  .xmas-wire {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(239, 68, 68, 0.45) 22%,
+      rgba(251, 191, 36, 0.65) 50%,
+      rgba(16, 185, 129, 0.45) 78%,
+      transparent 100%
+    );
+  }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #060911;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.2);
-      border-radius: 99px;
-    }
+  .card-interactive {
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--accent-rgb), 0.42);
+    box-shadow: 0 16px 36px -14px rgba(var(--accent-rgb), 0.16);
+  }
 
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 42px;
-      height: 22px;
-      flex-shrink: 0;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #162033;
-      transition: .18s;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 14px;
-      width: 14px;
-      left: 3px;
-      bottom: 3px;
-      background-color: #94A3B8;
-      transition: .18s;
-      border-radius: 50%;
-    }
-    input:checked + .slider {
-      background-color: rgba(var(--accent-rgb), 0.22);
-      border-color: var(--accent);
-    }
-    input:checked + .slider:before {
-      transform: translateX(20px);
-      background-color: var(--accent);
-    }
+  .box-inset {
+    background-color: rgba(7, 11, 20, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    border-radius: 12px;
+  }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+  .input-field {
+    background-color: rgba(7, 11, 20, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    color: #F8FAFC;
+    border-radius: 10px;
+    padding: 0.56rem 0.78rem;
+    width: 100%;
+    font-size: 13.5px;
+    outline: none;
+    min-width: 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .input-field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.15);
+  }
+
+  .xmas-pro-input {
+    background-color: rgba(6, 10, 18, 0.92);
+    border-color: rgba(148, 163, 184, 0.16);
+  }
+  .xmas-pro-input:focus {
+    background-color: rgba(8, 13, 24, 0.98);
+    border-color: rgba(251, 191, 36, 0.65);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.12);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #060911;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 99px;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #162033;
+    transition: .18s;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #94A3B8;
+    transition: .18s;
+    border-radius: 50%;
+  }
+  input:checked + .slider {
+    background-color: rgba(var(--accent-rgb), 0.22);
+    border-color: var(--accent);
+  }
+  input:checked + .slider:before {
+    transform: translateX(20px);
+    background-color: var(--accent);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade {
+    animation: fadeIn 0.16s ease-out;
+  }
+
+  /* Partículas luminosas discretas */
+  @keyframes driftSoft {
+    0% { transform: translate3d(0, -8vh, 0); opacity: 0; }
+    15% { opacity: 0.45; }
+    85% { opacity: 0.35; }
+    100% { transform: translate3d(14px, 106vh, 0); opacity: 0; }
+  }
+
+  .xmas-sparkle {
+    position: absolute;
+    top: -8px;
+    border-radius: 999px;
+    pointer-events: none;
+    animation: driftSoft linear infinite;
+  }
+
+  @keyframes gentleGlow {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.4; }
+  }
+
+  .xmas-lamp {
+    animation: gentleGlow 2.4s ease-in-out infinite;
+  }
+
+  /* Animação do Papai Noel pendurado na corda */
+  @keyframes santaSwing {
+    0%, 100% { transform: rotate(-3.5deg); }
+    50% { transform: rotate(3.5deg); }
+  }
+
+  @keyframes santaLegs {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  .santa-hanging-wrap {
+    transform-origin: 50% 0%;
+    animation: santaSwing 3.6s ease-in-out infinite;
+  }
+
+  .santa-legs-group {
+    transform-origin: 48px 104px;
+    animation: santaLegs 2.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xmas-sparkle,
+    .xmas-lamp,
+    .santa-hanging-wrap,
+    .santa-legs-group {
+      animation: none !important;
     }
-    .animate-fade {
-      animation: fadeIn 0.16s ease-out;
-    }
-  </style>
+  }
+</style>
 </head>
 <body class="flex flex-col min-h-dvh w-full overflow-x-hidden">
 
-  <!-- TELA DE LOGIN MULTI-BARBEARIAS -->
-  <div id="authGateScreen" class="fixed inset-0 z-50 bg-[#060911] flex items-center justify-center p-4 overflow-y-auto">
-    <div class="card-panel max-w-md w-full p-6 sm:p-7 space-y-5 border border-slate-800/90 shadow-2xl">
-      <div class="text-center space-y-2">
-        <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-900 border border-emerald-400/40 flex items-center justify-center overflow-hidden shadow-lg">
-          <img
-            src="barber.png"
-            alt="Logo Barber Pro"
-            class="w-full h-full object-cover"
-            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+  <!-- TELA DE LOGIN MULTI-BARBEARIAS (EDIÇÃO DE NATAL COM PAPAI NOEL PENDURADO) -->
+  <div
+    id="authGateScreen"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto overflow-x-hidden"
+    style="
+      background-color: #060911;
+      background-image:
+        radial-gradient(circle at 50% -5%, rgba(251, 191, 36, 0.11), transparent 44%),
+        radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(220, 38, 38, 0.09), transparent 42%);
+    "
+  >
+    <!-- Partículas luminosas discretas -->
+    <div aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      <span class="xmas-sparkle w-1 h-1 bg-amber-200/80" style="left: 11%; animation-duration: 13s; animation-delay: 0s;"></span>
+      <span class="xmas-sparkle w-1.5 h-1.5 bg-white/60" style="left: 24%; animation-duration: 16s; animation-delay: 3s;"></span>
+      <span class="xmas-sparkle w-1 h-1 bg-amber-300/70" style="left: 38%; animation-duration: 14s; animation-delay: 6s;"></span>
+      <span class="xmas-sparkle w-1 h-1 bg-emerald-200/60" style="left: 56%; animation-duration: 15s; animation-delay: 2s;"></span>
+      <span class="xmas-sparkle w-1.5 h-1.5 bg-white/60" style="left: 72%; animation-duration: 12.5s; animation-delay: 4.5s;"></span>
+      <span class="xmas-sparkle w-1 h-1 bg-amber-200/75" style="left: 86%; animation-duration: 15.5s; animation-delay: 1.5s;"></span>
+    </div>
+
+    <!-- Wrapper relativo para permitir o Papai Noel pendurado para fora da borda do card -->
+    <div class="relative z-10 max-w-md w-full my-auto">
+
+      <!-- PAPAI NOEL PENDURADO NA CORDA (Canto Superior Direito do Card) -->
+      <div
+        aria-hidden="true"
+        class="santa-hanging-wrap absolute -top-2 -right-2 sm:-right-6 z-30 w-24 sm:w-28 pointer-events-none select-none drop-shadow-[0_12px_18px_rgba(0,0,0,0.65)]"
+      >
+        <svg viewBox="0 0 96 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="santaCoat" x1="26" y1="62" x2="70" y2="112" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#EF4444" />
+              <stop offset="1" stop-color="#991B1B" />
+            </linearGradient>
+            <linearGradient id="santaHat" x1="34" y1="30" x2="66" y2="54" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#EF4444" />
+              <stop offset="1" stop-color="#B91C1C" />
+            </linearGradient>
+          </defs>
+
+          <!-- Argola dourada presa na borda do card -->
+          <circle cx="48" cy="7" r="4" stroke="#FBBF24" stroke-width="2.2" fill="#0F172A" />
+
+          <!-- Corda -->
+          <line x1="48" y1="11" x2="48" y2="58" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round" />
+          <line x1="48" y1="11" x2="48" y2="58" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
+
+          <!-- Perninhas balançando -->
+          <g class="santa-legs-group">
+            <!-- Perna esquerda -->
+            <rect x="34" y="102" width="11" height="22" rx="5" fill="#B91C1C" />
+            <rect x="33" y="119" width="13" height="5" rx="2.5" fill="#F8FAFC" />
+            <path d="M31 124H46V131C46 133.2 44.2 135 42 135H30C28.3 135 27 133.7 27 132C27 128 29 124 31 124Z" fill="#0F172A" />
+
+            <!-- Perna direita -->
+            <rect x="51" y="102" width="11" height="22" rx="5" fill="#991B1B" />
+            <rect x="50" y="119" width="13" height="5" rx="2.5" fill="#F8FAFC" />
+            <path d="M50 124H65C67 124 69 128 69 132C69 133.7 67.7 135 66 135H54C51.8 135 50 133.2 50 131V124Z" fill="#0F172A" />
+          </g>
+
+          <!-- Corpo / Casaco -->
+          <rect x="28" y="64" width="40" height="42" rx="18" fill="url(#santaCoat)" />
+          <!-- Faixa branca central -->
+          <rect x="44.5" y="66" width="7" height="38" rx="3" fill="#F8FAFC" />
+          <!-- Cinto preto e fivela dourada -->
+          <rect x="28" y="88" width="40" height="6.5" rx="2" fill="#0F172A" />
+          <rect x="42" y="86.5" width="12" height="9.5" rx="2" stroke="#FBBF24" stroke-width="2.2" fill="#1E293B" />
+
+          <!-- Braços erguidos segurando a corda -->
+          <path d="M31 72C22 64 25 46 43 44" stroke="#DC2626" stroke-width="10" stroke-linecap="round" />
+          <path d="M65 72C74 64 71 46 53 44" stroke="#B91C1C" stroke-width="10" stroke-linecap="round" />
+          <!-- Punhos brancos -->
+          <circle cx="41" cy="44" r="4.5" fill="#F8FAFC" />
+          <circle cx="55" cy="44" r="4.5" fill="#F8FAFC" />
+          <!-- Luvas -->
+          <circle cx="46" cy="43" r="4.5" fill="#1E293B" />
+          <circle cx="50" cy="46" r="4.5" fill="#0F172A" />
+
+          <!-- Cabeça / Rosto -->
+          <circle cx="48" cy="56" r="12" fill="#FDBA74" />
+          <!-- Olhos simpáticos -->
+          <circle cx="44" cy="54" r="1.4" fill="#0F172A" />
+          <circle cx="52" cy="54" r="1.4" fill="#0F172A" />
+          <!-- Nariz -->
+          <circle cx="48" cy="57" r="2.2" fill="#F87171" />
+
+          <!-- Barba fofa -->
+          <path
+            d="M35 57C35 66 40 74 48 74C56 74 61 66 61 57C58 60 53 61 48 61C43 61 38 60 35 57Z"
+            fill="#F8FAFC"
           />
-          <span class="hidden text-accent font-extrabold text-2xl tracking-tight">BP</span>
-        </div>
-        <h1 class="text-xl font-extrabold text-white tracking-tight">BARBER PRO</h1>
-        <p class="text-xs text-slate-400">Sistema Inteligente de Gestão.</p>
+          <!-- Bigode -->
+          <path d="M41 59.5C43.5 58 46.5 58.5 48 60C49.5 58.5 52.5 58 55 59.5" stroke="#E2E8F0" stroke-width="2.4" stroke-linecap="round" />
+
+          <!-- Gorro -->
+          <path d="M36 49C37 37 49 31 61 36C57 41 58 46 60 49H36Z" fill="url(#santaHat)" />
+          <rect x="34.5" y="46.5" width="27" height="5" rx="2.5" fill="#F8FAFC" />
+          <circle cx="62" cy="36" r="3.6" fill="#F8FAFC" />
+        </svg>
       </div>
 
-      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">E-mail de Acesso *</label>
-          <input type="email" id="authEmailInput" required autocomplete="email" placeholder="seuemail@barbearia.com" class="input-field" />
+      <!-- CARD DE LOGIN -->
+      <div class="xmas-pro-card w-full overflow-hidden">
+        <!-- Barra superior -->
+        <div class="px-6 sm:px-7 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/80 bg-white/[0.015]">
+          <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-wide uppercase text-amber-300/95">
+            <svg aria-hidden="true" class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3l1.9 5.8L20 10.7l-5.1 3.7L16.8 20 12 16.5 7.2 20l1.9-5.6L4 10.7l6.1-1.9L12 3z" />
+            </svg>
+            <span>Edição de Natal</span>
+          </span>
+
+          <!-- Mini lâmpadas minimalistas (afastadas da direita para não bater na corda) -->
+          <div aria-hidden="true" class="flex items-center gap-2 mr-14 sm:mr-16">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.8)] xmas-lamp" style="animation-delay: 0s;"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)] xmas-lamp" style="animation-delay: 0.6s;"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)] xmas-lamp" style="animation-delay: 1.2s;"></span>
+          </div>
         </div>
 
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Senha *</label>
-          <input type="password" id="authPasswordInput" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="input-field" />
+        <div aria-hidden="true" class="xmas-wire"></div>
+
+        <div class="p-6 sm:p-7 space-y-6">
+          <!-- Cabeçalho da marca -->
+          <div class="text-center space-y-2.5">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-900/95 border border-amber-400/40 flex items-center justify-center overflow-hidden shadow-lg shadow-black/50 ring-1 ring-white/5">
+              <img
+                src="barber.png"
+                alt="Logo Barber Pro"
+                class="w-full h-full object-cover"
+                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              />
+              <span class="hidden text-amber-400 font-extrabold text-2xl tracking-tight">BP</span>
+            </div>
+
+            <div class="space-y-1">
+              <h1 class="text-xl font-extrabold text-white tracking-tight">BARBER PRO</h1>
+              <p class="text-xs text-slate-400">
+                Gestão Multi-Barbearias • <span class="text-amber-300/90 font-medium">Boas Festas</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Formulário -->
+          <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <div>
+              <label for="authEmailInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+                E-mail de acesso <span class="text-amber-400/90">*</span>
+              </label>
+              <input
+                type="email"
+                id="authEmailInput"
+                required
+                autocomplete="email"
+                placeholder="gestor@suabarbearia.com.br"
+                class="input-field xmas-pro-input"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="authPasswordInput" class="block text-xs font-medium text-slate-300">
+                  Senha <span class="text-amber-400/90">*</span>
+                </label>
+                <span class="text-[11px] text-slate-500">Mín. 6 caracteres</span>
+              </div>
+              <input
+                type="password"
+                id="authPasswordInput"
+                required
+                minlength="6"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="input-field xmas-pro-input"
+              />
+            </div>
+
+            <p id="authErrorMsg" role="alert" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5"></p>
+
+            <button
+              type="submit"
+              id="authSubmitBtn"
+              class="btn-xmas-pro w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold cursor-pointer flex items-center justify-center gap-2 mt-1"
+            >
+              <svg aria-hidden="true" class="w-4 h-4 text-amber-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                <polyline points="10 17 15 12 10 7" />
+                <line x1="15" y1="12" x2="3" y2="12" />
+              </svg>
+              <span>Acessar Meu Sistema</span>
+            </button>
+          </form>
+
+          <!-- Rodapé corporativo discreto -->
+          <div class="pt-3.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Feliz Natal e ótimo ano novo.</span>
+            <span class="font-mono-num text-[10px] text-slate-500">MULTI-SHOP</span>
+          </div>
         </div>
-
-        <p id="authErrorMsg" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2"></p>
-
-        <button type="submit" id="authSubmitBtn" class="btn-accent w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold">
-          Acessar Meu Sistema
-        </button>
-      </form>
+      </div>
     </div>
   </div>
 
