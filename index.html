@@ -234,6 +234,11 @@
           <span>👥 Clientes</span>
           <span id="topClientsCount" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono-num bg-slate-950 text-accent">0</span>
         </button>
+        <button type="button" onclick="switchTab('mensalistas')" data-tab="mensalistas" class="nav-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          <span>👑 Mensalistas</span>
+          <span id="topMensalistasCount" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono-num bg-slate-950 text-accent">0</span>
+          <span id="topMensalistasAlertBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-extrabold font-mono-num bg-amber-400 text-slate-950 animate-pulse" title="Planos vencendo em até 2 dias ou vencidos">0!</span>
+        </button>
         <button type="button" onclick="switchTab('pdv')" data-tab="pdv" class="nav-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           <span>💳 PDV</span>
           <span id="topPdvComandasCount" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono-num bg-slate-950 text-accent">0</span>
@@ -278,7 +283,7 @@
          TELA 0: INÍCIO PREMIUM (CAPA AO FUNDO + LOGO NO MEIO)
     ========================================================= -->
     <section id="tab-inicio" class="tab-section animate-fade min-h-[calc(100dvh-112px)] flex flex-col justify-center items-center py-4">
-      <div class="w-full max-w-5xl space-y-5">
+      <div class="w-full max-w-6xl space-y-5">
         <div class="card-panel p-7 sm:p-10 flex flex-col items-center text-center space-y-4 relative overflow-hidden">
           <img id="homeCoverBgImg" src="" alt="Capa da Barbearia" class="hidden absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" />
           <div id="homeCoverOverlay" class="hidden absolute inset-0 bg-gradient-to-b from-[#060911]/75 via-[#060911]/70 to-[#060911]/90 backdrop-blur-[1px] z-0 pointer-events-none"></div>
@@ -314,7 +319,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
           <button type="button" onclick="switchTab('agendamento')" class="card-panel card-interactive p-4 text-left space-y-1.5 group">
             <div class="flex items-center justify-between">
               <span class="w-9 h-9 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center text-lg">📅</span>
@@ -330,7 +335,16 @@
               <span class="text-xs font-bold text-accent group-hover:translate-x-0.5 transition">Entrar →</span>
             </div>
             <h3 class="text-sm font-bold text-white">Clientes & Planos</h3>
-            <p class="text-xs text-slate-400">Cadastro de clientes e cortes mensais</p>
+            <p class="text-xs text-slate-400">Cadastro geral de clientes</p>
+          </button>
+
+          <button type="button" onclick="switchTab('mensalistas')" class="card-panel card-interactive p-4 text-left space-y-1.5 group">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center text-lg">👑</span>
+              <span class="text-xs font-bold text-accent group-hover:translate-x-0.5 transition">Entrar →</span>
+            </div>
+            <h3 class="text-sm font-bold text-white">Mensalistas</h3>
+            <p class="text-xs text-slate-400">Vencimentos, alertas e renovação</p>
           </button>
 
           <button type="button" onclick="switchTab('pdv')" class="card-panel card-interactive p-4 text-left space-y-1.5 group">
@@ -518,6 +532,71 @@
           <div id="clientsListContainer" class="space-y-2.5 max-h-[calc(100dvh-250px)] overflow-y-auto pr-0.5"></div>
         </div>
       </div>
+    </section>
+
+    <!-- =========================================================
+         ABA MENSALISTAS: GESTÃO COMPLETA, ALERTAS DE VENCIMENTO (<= 2 DIAS) E RENOVAÇÃO
+    ========================================================= -->
+    <section id="tab-mensalistas" class="tab-section hidden animate-fade space-y-3.5">
+      <!-- KPI CARDS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card-panel p-3.5">
+          <p class="text-xs text-slate-400">Total de Mensalistas</p>
+          <p id="mnsTotalCount" class="text-base sm:text-lg font-extrabold text-white font-mono-num mt-0.5">0</p>
+          <p class="text-xs text-slate-400 mt-0.5">Assinantes cadastrados</p>
+        </div>
+        <div class="card-panel p-3.5 border border-amber-500/30">
+          <p class="text-xs text-amber-300 font-semibold">⚠️ Vencendo em até 2 dias / Vencidos</p>
+          <p id="mnsExpiringSoonCount" class="text-base sm:text-lg font-extrabold text-amber-400 font-mono-num mt-0.5">0</p>
+          <p class="text-xs text-slate-400 mt-0.5">Ação de renovação imediata</p>
+        </div>
+        <div class="card-panel p-3.5">
+          <p class="text-xs text-slate-400">Mensalistas em Dia</p>
+          <p id="mnsInGoodStandingCount" class="text-base sm:text-lg font-extrabold text-accent font-mono-num mt-0.5">0</p>
+          <p class="text-xs text-emerald-400 mt-0.5">Planos ativos regulares</p>
+        </div>
+        <div class="card-panel p-3.5">
+          <p class="text-xs text-slate-400">Receita Mensal Recorrente</p>
+          <p id="mnsRecurringRevenue" class="text-base sm:text-lg font-extrabold text-blue-400 font-mono-num mt-0.5">R$ 0,00</p>
+          <p class="text-xs text-slate-400 mt-0.5">Soma dos planos ativos</p>
+        </div>
+      </div>
+
+      <!-- FAIXA DE ALERTA DE VENCIMENTO EM ATÉ 2 DIAS -->
+      <div id="mensalistasDueAlertBanner" class="hidden card-panel p-4 border-l-4 border-amber-400 bg-amber-500/10 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">⏰</span>
+            <div>
+              <h3 id="mensalistasDueAlertTitle" class="text-sm font-extrabold text-amber-300">Atenção: Mensalistas vencendo em até 2 dias!</h3>
+              <p class="text-xs text-slate-300">Chame no WhatsApp para cobrar ou clique em <strong class="text-accent">Renovar Mensal</strong> assim que o pagamento for confirmado.</p>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById('mnsFilterSelect').value='expiring_soon'; renderMensalistasTab();" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
+            Filtrar Alertas
+          </button>
+        </div>
+        <div id="mensalistasDueAlertList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- BARRA DE BUSCA, FILTROS E NOVO MENSALISTA -->
+      <div class="card-panel p-3 flex flex-wrap items-center justify-between gap-2">
+        <input type="text" id="mnsSearchInput" oninput="renderMensalistasTab()" placeholder="Buscar mensalista por nome, plano ou WhatsApp..." class="input-field !w-auto flex-1 min-w-[200px]" />
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="mnsFilterSelect" onchange="renderMensalistasTab()" class="input-field !w-auto">
+            <option value="all">Todos os Mensalistas</option>
+            <option value="expiring_soon">⚠️ Vencendo em até 2 dias / Vencidos</option>
+            <option value="active">✅ Ativos e em Dia</option>
+            <option value="pending">⏳ Pendentes / Vencidos</option>
+          </select>
+          <button type="button" onclick="openNewMensalistaInClients()" class="btn-accent px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">
+            + Novo Mensalista
+          </button>
+        </div>
+      </div>
+
+      <!-- LISTA COMPLETA DE MENSALISTAS -->
+      <div id="mensalistasListContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-3 max-h-[calc(100dvh-290px)] overflow-y-auto pr-0.5"></div>
     </section>
 
     <!-- =========================================================
@@ -1331,7 +1410,7 @@
         paymentMethods: ['Pix', 'Dinheiro', 'Cartão de Débito', 'Cartão de Crédito'],
         adminPin: '',
         soundEnabled: true,
-        tplConfirm: 'Confirmar agendamento em *{barbearia}*: \n✂️ {servico}\n💈 {barbeiro}\n📅 {data} às {hora}\n💰 {valor}\n👤 {cliente}',
+        tplConfirm: 'Confirmar agendamento em *{barbearia}*:\n✂️ {servico}\n💈 {barbeiro}\n📅 {data} às {hora}\n💰 {valor}\n👤 {cliente}',
         tplReminder: 'Olá *{cliente}*! Seu horário é hoje às *{hora}* com *{barbeiro}* na *{barbearia}*.',
         tplReceipt: 'Obrigado, *{cliente}*!\n\n*{barbearia}*\nItens: {itens}\nPagamento: {pagamento}\nTotal: *{valor}*'
       },
@@ -1417,6 +1496,7 @@
       inicio: 'Início',
       agendamento: 'Agendamento',
       clientes: 'Clientes & Planos Mensais',
+      mensalistas: 'Mensalistas & Vencimentos',
       pdv: 'PDV',
       admin: 'Caixa & Comissões',
       config: 'Configurações'
@@ -1458,6 +1538,68 @@
 
     function compileTemplate(tpl, vars) {
       return String(tpl || '').replace(/\{(\w+)\}/g, (_, key) => (vars[key] !== undefined ? vars[key] : `{${key}}`));
+    }
+
+    // CÁLCULO DE VENCIMENTO DOS MENSALISTAS (ALERTA QUANDO FALTAR <= 2 DIAS)
+    function getNextDueDateInfo(client) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      let nextDueDate = null;
+      if (client.nextDueDate && /^\d{4}-\d{2}-\d{2}$/.test(client.nextDueDate)) {
+        const [y, m, d] = client.nextDueDate.split('-').map(Number);
+        nextDueDate = new Date(y, m - 1, d);
+        nextDueDate.setHours(0, 0, 0, 0);
+      } else {
+        const dueDay = Math.min(31, Math.max(1, parseInt(client.dueDay, 10) || 10));
+        const year = today.getFullYear();
+        const month = today.getMonth();
+        const daysInCurMonth = new Date(year, month + 1, 0).getDate();
+        const candidateCur = new Date(year, month, Math.min(dueDay, daysInCurMonth));
+        candidateCur.setHours(0, 0, 0, 0);
+
+        if (client.planStatus === 'pending') {
+          nextDueDate = candidateCur;
+        } else if (candidateCur >= today) {
+          nextDueDate = candidateCur;
+        } else {
+          const daysInNextMonth = new Date(year, month + 2, 0).getDate();
+          nextDueDate = new Date(year, month + 1, Math.min(dueDay, daysInNextMonth));
+          nextDueDate.setHours(0, 0, 0, 0);
+        }
+      }
+
+      const diffMs = nextDueDate.getTime() - today.getTime();
+      const daysRemaining = Math.round(diffMs / 86400000);
+      const dueDateIso = `${nextDueDate.getFullYear()}-${String(nextDueDate.getMonth() + 1).padStart(2, '0')}-${String(nextDueDate.getDate()).padStart(2, '0')}`;
+      const isDueWithin2Days = daysRemaining >= 0 && daysRemaining <= 2;
+      const isOverdue = daysRemaining < 0 || client.planStatus === 'pending';
+
+      return {
+        dueDateObj: nextDueDate,
+        dueDateIso,
+        dueDateBR: formatDateBR(dueDateIso),
+        daysRemaining,
+        isDueWithin2Days,
+        isOverdue,
+        needsAttention: isDueWithin2Days || isOverdue
+      };
+    }
+
+    function getNextCycleDueDateIso(dueDayInput, baseDate = new Date()) {
+      const dueDay = Math.min(31, Math.max(1, parseInt(dueDayInput, 10) || 10));
+      const base = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const daysInCur = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+      const curCandidate = new Date(base.getFullYear(), base.getMonth(), Math.min(dueDay, daysInCur));
+
+      let target;
+      if ((curCandidate.getTime() - base.getTime()) / 86400000 > 5) {
+        target = curCandidate;
+      } else {
+        const daysInNext = new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate();
+        target = new Date(base.getFullYear(), base.getMonth() + 1, Math.min(dueDay, daysInNext));
+      }
+      return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
     }
 
     function loadState() {
@@ -1544,6 +1686,7 @@
       updateSyncClock();
       updatePdvComandasBadge();
       updateClientsBadge();
+      updateMensalistasBadges();
       updateClientBookingLinkUI();
       renderHomeScreen();
 
@@ -1597,6 +1740,33 @@
       }
     }
 
+    function updateMensalistasBadges() {
+      const mensalistas = (appState.clients || []).filter(c => c.planType === 'monthly');
+      const count = mensalistas.length;
+      const alertCount = mensalistas.filter(c => getNextDueDateInfo(c).needsAttention).length;
+
+      const countBadge = document.getElementById('topMensalistasCount');
+      const alertBadge = document.getElementById('topMensalistasAlertBadge');
+
+      if (countBadge) {
+        if (count > 0) {
+          countBadge.textContent = count;
+          countBadge.classList.remove('hidden');
+        } else {
+          countBadge.classList.add('hidden');
+        }
+      }
+
+      if (alertBadge) {
+        if (alertCount > 0) {
+          alertBadge.textContent = `${alertCount}!`;
+          alertBadge.classList.remove('hidden');
+        } else {
+          alertBadge.classList.add('hidden');
+        }
+      }
+    }
+
     function updatePdvComandasBadge() {
       const badge = document.getElementById('topPdvComandasCount');
       const openCountEl = document.getElementById('pdvOpenCountLabel');
@@ -1641,6 +1811,7 @@
       applyThemeAndBrand();
       updatePdvComandasBadge();
       updateClientsBadge();
+      updateMensalistasBadges();
       updateClientBookingLinkUI();
       renderHomeScreen();
 
@@ -1660,6 +1831,7 @@
 
       if (currentTab === 'agendamento') renderAgendamentoTab();
       if (currentTab === 'clientes') renderClientsTab();
+      if (currentTab === 'mensalistas') renderMensalistasTab();
       if (currentTab === 'pdv') renderPDVTab();
       if (currentTab === 'admin') renderAdminDashboard();
       if (currentTab === 'config' && currentSubmenu === 'produtos') renderCfgProductsList();
@@ -1765,6 +1937,7 @@
       updateNavPillStyles();
       updatePdvComandasBadge();
       updateClientsBadge();
+      updateMensalistasBadges();
       updateClientBookingLinkUI();
       renderHomeScreen();
     }
@@ -1808,6 +1981,7 @@
       if (tabName === 'inicio') renderHomeScreen();
       if (tabName === 'agendamento') renderAgendamentoTab();
       if (tabName === 'clientes') renderClientsTab();
+      if (tabName === 'mensalistas') renderMensalistasTab();
       if (tabName === 'pdv') renderPDVTab();
       if (tabName === 'admin') renderAdminDashboard();
       if (tabName === 'config') {
@@ -1999,6 +2173,7 @@
       renderCfgMonthlyPlansList();
       populatePresetPlansSelect();
       if (currentTab === 'clientes') renderClientsTab();
+      if (currentTab === 'mensalistas') renderMensalistasTab();
       showToast('Plano mensal salvo');
     }
 
@@ -2098,7 +2273,13 @@
 
       if (id) {
         const cli = appState.clients.find(c => c.id === id);
-        if (cli) Object.assign(cli, { name, phone, planType, planStatus, planId, planName, planPrice, cutsTotal, cutsRemaining, dueDay, notes });
+        if (cli) {
+          const dueDayChanged = Number(cli.dueDay) !== dueDay;
+          Object.assign(cli, { name, phone, planType, planStatus, planId, planName, planPrice, cutsTotal, cutsRemaining, dueDay, notes });
+          if (planType === 'monthly' && (dueDayChanged || !cli.nextDueDate)) {
+            delete cli.nextDueDate;
+          }
+        }
       } else {
         appState.clients.unshift({
           id: 'cli-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
@@ -2119,12 +2300,16 @@
       saveState(true, `Cliente salvo: ${name}`);
       cancelEditClient();
       renderClientsTab();
+      if (currentTab === 'mensalistas') renderMensalistasTab();
       showToast('Cliente salvo');
     }
 
     function editClientRecord(id) {
       const cli = (appState.clients || []).find(c => c.id === id);
       if (!cli) return;
+      if (currentTab !== 'clientes') {
+        switchTab('clientes');
+      }
       document.getElementById('editClientId').value = cli.id;
       document.getElementById('cliNameInput').value = cli.name;
       document.getElementById('cliPhoneInput').value = cli.phone || '';
@@ -2142,6 +2327,7 @@
       document.getElementById('cliFormTitle').textContent = 'Editar Cliente / Plano Mensal';
       document.getElementById('cliSubmitBtn').textContent = 'Atualizar Cliente';
       document.getElementById('cliCancelEditBtn').classList.remove('hidden');
+      document.getElementById('cliNameInput').focus();
     }
 
     function cancelEditClient() {
@@ -2173,10 +2359,14 @@
       cli.planStatus = 'active';
       cli.cutsTotal = total;
       cli.cutsRemaining = total;
-      saveState(true, `Cortes renovados: ${cli.name} (${total}/${total})`);
+      cli.lastRenewedAt = getTodayStr();
+      cli.nextDueDate = getNextCycleDueDateIso(cli.dueDay || 10);
+
+      saveState(true, `Mensalidade renovada: ${cli.name} (${total}/${total} cortes)`);
       renderClientsTab();
+      if (currentTab === 'mensalistas') renderMensalistasTab();
       if (currentTab === 'pdv') renderPDVTab();
-      showToast(`Cortes renovados (${total}/${total})`);
+      showToast(`Mensal renovado para ${cli.name} (${total}/${total} cortes) • Próx. venc. ${formatDateBR(cli.nextDueDate)}`);
     }
 
     function toggleClientPlanStatus(id) {
@@ -2192,18 +2382,26 @@
         cli.planPrice = firstPlan ? firstPlan.price : 0;
         cli.cutsTotal = cuts;
         cli.cutsRemaining = cuts;
+        cli.nextDueDate = getNextCycleDueDateIso(cli.dueDay || 10);
       } else {
         cli.planStatus = cli.planStatus === 'active' ? 'pending' : 'active';
       }
       saveState(true, `Plano atualizado: ${cli.name}`);
       renderClientsTab();
+      if (currentTab === 'mensalistas') renderMensalistasTab();
       if (currentTab === 'pdv') renderPDVTab();
     }
 
     function deleteClientRecord(id) {
+      const cli = (appState.clients || []).find(c => c.id === id);
+      if (!cli) return;
+      if (!confirm(`Excluir o mensalista/cliente "${cli.name}"? Esta ação não pode ser desfeita.`)) return;
       appState.clients = (appState.clients || []).filter(c => c.id !== id);
-      saveState(true, 'Cliente removido');
+      saveState(true, `Cliente removido: ${cli.name}`);
       renderClientsTab();
+      if (currentTab === 'mensalistas') renderMensalistasTab();
+      if (currentTab === 'pdv') renderPDVTab();
+      showToast('Cliente excluído');
     }
 
     function openScheduleWithClient(clientId) {
@@ -2258,11 +2456,15 @@
       container.innerHTML = filtered.map(c => {
         const isMonthly = c.planType === 'monthly';
         const isActive = isMonthly && c.planStatus === 'active';
+        const dueInfo = isMonthly ? getNextDueDateInfo(c) : null;
+
         const badgeHtml = !isMonthly
           ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">Avulso</span>`
-          : isActive
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-accent border border-emerald-500/30">Mensal • Ativo</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Mensal • Pendente</span>`;
+          : dueInfo.isDueWithin2Days
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">⚠️ Vence em ${dueInfo.daysRemaining === 0 ? 'HOJE' : `${dueInfo.daysRemaining} dia(s)`}</span>`
+            : isActive
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-accent border border-emerald-500/30">Mensal • Ativo</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30">Mensal • Vencido / Pendente</span>`;
 
         const linkedPlan = (appState.monthlyPlans || []).find(p => p.id === c.planId || p.name === c.planName);
         const planServicesText = linkedPlan
@@ -2276,7 +2478,7 @@
         const waLink = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : '#';
 
         return `
-          <div class="card-panel p-3.5 space-y-2">
+          <div class="card-panel p-3.5 space-y-2 ${isMonthly && dueInfo.isDueWithin2Days ? 'border border-amber-400/50' : ''}">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0 space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
@@ -2289,7 +2491,7 @@
                     Plano: <strong class="text-white">${escapeHtml(c.planName || 'Plano Mensal')}</strong>
                     • Cortes: <strong class="${cutsRem > 0 ? 'text-accent' : 'text-red-400'} font-mono-num">${cutsRem}/${cutsTot} restantes</strong>
                     • Valor: <strong class="text-accent font-mono-num">${formatBRL(c.planPrice || 0)}/mês</strong>
-                    • Venc.: <strong class="text-white font-mono-num">Dia ${Number(c.dueDay || 10)}</strong>
+                    • Venc.: <strong class="text-white font-mono-num">Dia ${Number(c.dueDay || 10)} (${dueInfo.dueDateBR})</strong>
                   </p>
                   ${planServicesText ? `<p class="text-[11px] text-slate-400">Serviços no plano: <span class="text-slate-200">${planServicesText}</span></p>` : ''}
                 ` : `
@@ -2306,7 +2508,7 @@
                 </button>
                 ${isMonthly ? `
                   <button type="button" onclick="renewClientPlanCuts('${escapeAttr(c.id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-accent border border-emerald-500/30 font-semibold">
-                    Renovar Cortes (${cutsTot})
+                    Renovar Mensal (${cutsTot})
                   </button>
                 ` : ''}
                 <button type="button" onclick="toggleClientPlanStatus('${escapeAttr(c.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
@@ -2317,6 +2519,268 @@
               <div class="flex items-center gap-1">
                 <button type="button" onclick="editClientRecord('${escapeAttr(c.id)}')" class="px-2 py-1 rounded text-slate-300 hover:text-accent">Editar</button>
                 <button type="button" onclick="deleteClientRecord('${escapeAttr(c.id)}')" class="px-2 py-1 rounded text-slate-400 hover:text-red-400">Excluir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // ABA MENSALISTAS (DEDICADA AO CONTROLE DO BARBEIRO)
+    // =========================================================
+    function openNewMensalistaInClients() {
+      switchTab('clientes');
+      cancelEditClient();
+      document.getElementById('cliPlanTypeSelect').value = 'monthly';
+      document.getElementById('cliPlanStatusSelect').value = 'active';
+      toggleClientPlanFields();
+      setTimeout(() => document.getElementById('cliNameInput')?.focus(), 60);
+    }
+
+    function buildMensalistaWhatsAppLink(client, dueInfo) {
+      const phone = (client.phone || '').replace(/\D/g, '');
+      if (!phone) return '';
+      const waPhone = phone.startsWith('55') ? phone : '55' + phone;
+      const shopName = appState.settings.shopName || 'BARBER PRO';
+      const planName = client.planName || 'Plano Mensal';
+      const priceText = formatBRL(client.planPrice || 0);
+      const pixText = appState.settings.shopPix ? `\n💠 Chave Pix: *${appState.settings.shopPix}*` : '';
+
+      let msgText = '';
+      if (dueInfo.daysRemaining === 2) {
+        msgText = `Olá *${client.name}*! Aqui é da *${shopName}*.\nPassando para avisar que faltam *2 dias* para o vencimento do seu plano *${planName}* (${priceText}), com vencimento em *${dueInfo.dueDateBR}*.${pixText}\nQualquer dúvida, estamos à disposição!`;
+      } else if (dueInfo.daysRemaining === 1) {
+        msgText = `Olá *${client.name}*! Aqui é da *${shopName}*.\nLembrete rápido: falta *1 dia* para o vencimento do seu plano *${planName}* (${priceText}), amanhã dia *${dueInfo.dueDateBR}*.${pixText}`;
+      } else if (dueInfo.daysRemaining === 0) {
+        msgText = `Olá *${client.name}*! Aqui é da *${shopName}*.\nSeu plano *${planName}* (${priceText}) vence *hoje (${dueInfo.dueDateBR})*.${pixText}\nAssim que realizar o pagamento, já renovamos seus cortes do mês!`;
+      } else if (dueInfo.daysRemaining < 0 || client.planStatus === 'pending') {
+        msgText = `Olá *${client.name}*! Aqui é da *${shopName}*.\nIdentificamos que o seu plano *${planName}* (${priceText}) venceu em *${dueInfo.dueDateBR}*.${pixText}\nDeseja renovar para liberar seus cortes do mês?`;
+      } else {
+        msgText = `Olá *${client.name}*! Aqui é da *${shopName}*. Tudo certo com seu plano *${planName}*?`;
+      }
+
+      return `https://wa.me/${waPhone}?text=${encodeURIComponent(msgText)}`;
+    }
+
+    function renderMensalistasTab() {
+      const allClients = appState.clients || [];
+      const mensalistas = allClients.filter(c => c.planType === 'monthly');
+
+      const enriched = mensalistas.map(c => {
+        const dueInfo = getNextDueDateInfo(c);
+        return { client: c, dueInfo };
+      });
+
+      // Ordena colocando primeiro quem vence em até 2 dias ou já está vencido
+      enriched.sort((a, b) => {
+        const priorityA = a.dueInfo.isDueWithin2Days ? 0 : (a.dueInfo.isOverdue ? 1 : 2);
+        const priorityB = b.dueInfo.isDueWithin2Days ? 0 : (b.dueInfo.isOverdue ? 1 : 2);
+        if (priorityA !== priorityB) return priorityA - priorityB;
+        return a.dueInfo.daysRemaining - b.dueInfo.daysRemaining;
+      });
+
+      const expiringOrOverdue = enriched.filter(item => item.dueInfo.needsAttention);
+      const inGoodStanding = enriched.filter(item => !item.dueInfo.needsAttention && item.client.planStatus === 'active');
+      const recurringTotal = mensalistas
+        .filter(c => c.planStatus === 'active')
+        .reduce((acc, c) => acc + (Number(c.planPrice) || 0), 0);
+
+      document.getElementById('mnsTotalCount').textContent = mensalistas.length;
+      document.getElementById('mnsExpiringSoonCount').textContent = expiringOrOverdue.length;
+      document.getElementById('mnsInGoodStandingCount').textContent = inGoodStanding.length;
+      document.getElementById('mnsRecurringRevenue').textContent = formatBRL(recurringTotal);
+
+      // Faixa destacada quando faltar 2 dias (ou menos / vencido)
+      const alertBanner = document.getElementById('mensalistasDueAlertBanner');
+      const alertList = document.getElementById('mensalistasDueAlertList');
+      const alertTitle = document.getElementById('mensalistasDueAlertTitle');
+
+      const within2DaysOnly = enriched.filter(item => item.dueInfo.isDueWithin2Days);
+      if (expiringOrOverdue.length > 0) {
+        alertBanner.classList.remove('hidden');
+        if (within2DaysOnly.length > 0) {
+          alertTitle.textContent = `⚠️ Atenção: ${within2DaysOnly.length} ${within2DaysOnly.length === 1 ? 'mensalista vence' : 'mensalistas vencem'} em até 2 dias!`;
+        } else {
+          alertTitle.textContent = `⚠️ Atenção: ${expiringOrOverdue.length} ${expiringOrOverdue.length === 1 ? 'mensalista com plano vencido/pendente' : 'mensalistas com planos vencidos/pendentes'}!`;
+        }
+
+        alertList.innerHTML = expiringOrOverdue.map(({ client, dueInfo }) => {
+          const waLink = buildMensalistaWhatsAppLink(client, dueInfo);
+          const cutsTot = Number(client.cutsTotal ?? 4);
+          let countdownLabel = '';
+          if (dueInfo.daysRemaining === 2) countdownLabel = 'Faltam 2 dias';
+          else if (dueInfo.daysRemaining === 1) countdownLabel = 'Falta 1 dia (amanhã)';
+          else if (dueInfo.daysRemaining === 0) countdownLabel = 'Vence HOJE';
+          else countdownLabel = `Vencido há ${Math.abs(dueInfo.daysRemaining)} dia(s)`;
+
+          return `
+            <div class="box-inset p-2.5 flex flex-wrap items-center justify-between gap-2 border border-amber-400/35">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-xs sm:text-sm text-white truncate">${escapeHtml(client.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950 shrink-0">${countdownLabel}</span>
+                </div>
+                <p class="text-[11px] text-slate-300 font-mono-num truncate">
+                  ${escapeHtml(client.planName || 'Plano Mensal')} • ${formatBRL(client.planPrice || 0)} • Venc. ${dueInfo.dueDateBR}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="renewClientPlanCuts('${escapeAttr(client.id)}')" class="btn-accent px-2.5 py-1.5 rounded-lg text-[11px]">
+                  🔄 Renovar (${cutsTot})
+                </button>
+                ${waLink ? `
+                  <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">
+                    WhatsApp
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        alertBanner.classList.add('hidden');
+        alertList.innerHTML = '';
+      }
+
+      const query = (document.getElementById('mnsSearchInput')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('mnsFilterSelect')?.value || 'all';
+
+      const filtered = enriched.filter(({ client, dueInfo }) => {
+        if (filter === 'expiring_soon' && !dueInfo.needsAttention) return false;
+        if (filter === 'active' && (client.planStatus !== 'active' || dueInfo.isOverdue)) return false;
+        if (filter === 'pending' && !(client.planStatus === 'pending' || dueInfo.isOverdue)) return false;
+
+        if (!query) return true;
+        return (
+          (client.name || '').toLowerCase().includes(query) ||
+          (client.phone || '').toLowerCase().includes(query) ||
+          (client.planName || '').toLowerCase().includes(query) ||
+          (client.notes || '').toLowerCase().includes(query)
+        );
+      });
+
+      const container = document.getElementById('mensalistasListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="lg:col-span-2 card-panel p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-white">Nenhum mensalista encontrado</p>
+            <p class="text-xs text-slate-400">Cadastre um cliente com <strong class="text-accent">Plano Mensal</strong> para acompanhar vencimentos, cortes restantes e renovações aqui.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ client, dueInfo }) => {
+        const linkedPlan = (appState.monthlyPlans || []).find(p => p.id === client.planId || p.name === client.planName);
+        const includedServices = linkedPlan ? getPlanServicesSummary(linkedPlan.serviceIds) : [];
+        const cutsRem = Number(client.cutsRemaining ?? (client.cutsTotal ?? 4));
+        const cutsTot = Number(client.cutsTotal ?? (linkedPlan ? linkedPlan.cutsPerMonth : 4) ?? 4);
+        const waLink = buildMensalistaWhatsAppLink(client, dueInfo);
+
+        let statusBadge = '';
+        let cardBorderClass = '';
+        if (dueInfo.isDueWithin2Days) {
+          const daysText = dueInfo.daysRemaining === 0
+            ? 'VENCE HOJE'
+            : dueInfo.daysRemaining === 1
+              ? 'FALTA 1 DIA PARA VENCER'
+              : 'FALTAM 2 DIAS PARA VENCER';
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-slate-950 animate-pulse">⚠️ ${daysText}</span>`;
+          cardBorderClass = 'border-2 border-amber-400/70 shadow-lg shadow-amber-500/10';
+        } else if (dueInfo.isOverdue) {
+          const overdueDays = Math.abs(dueInfo.daysRemaining);
+          const overdueText = dueInfo.daysRemaining < 0 ? `VENCIDO HÁ ${overdueDays} DIA(S)` : 'PENDENTE / VENCIDO';
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/40">🚨 ${overdueText}</span>`;
+          cardBorderClass = 'border border-red-500/50';
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-accent border border-emerald-500/30">✅ EM DIA (Faltam ${dueInfo.daysRemaining} dias)</span>`;
+        }
+
+        const servicesTagsHtml = includedServices.length > 0
+          ? includedServices.map(s => `<span class="px-2 py-0.5 rounded-md bg-[#080C14] border border-slate-800 text-[11px] text-slate-200">${escapeHtml(s.name)}</span>`).join('')
+          : `<span class="text-[11px] text-slate-500">Todos os serviços / personalizado</span>`;
+
+        return `
+          <div class="card-panel p-4 space-y-3 flex flex-col justify-between ${cardBorderClass}">
+            <div class="space-y-2.5">
+              <!-- CABEÇALHO DO MENSALISTA -->
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="text-base font-extrabold text-white truncate">${escapeHtml(client.name)}</h4>
+                    ${statusBadge}
+                  </div>
+                  <p class="text-xs text-slate-400 font-mono-num">
+                    📱 WhatsApp: <strong class="text-slate-200">${escapeHtml(client.phone || 'Não cadastrado')}</strong>
+                  </p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-base font-extrabold text-accent font-mono-num">${formatBRL(client.planPrice || 0)}</span>
+                  <span class="block text-[10px] text-slate-400 uppercase tracking-wider">por mês</span>
+                </div>
+              </div>
+
+              <!-- DETALHES COMPLETOS DO PLANO -->
+              <div class="grid grid-cols-3 gap-2 box-inset p-2.5 text-xs">
+                <div>
+                  <span class="text-[10px] text-slate-400 block">Plano Contratado</span>
+                  <strong class="text-white font-semibold truncate block">${escapeHtml(client.planName || 'Plano Mensal')}</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block">Cortes Restantes</span>
+                  <strong class="font-mono-num ${cutsRem > 0 ? 'text-accent' : 'text-red-400'}">${cutsRem} de ${cutsTot} cortes</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block">Vencimento</span>
+                  <strong class="font-mono-num ${dueInfo.needsAttention ? 'text-amber-300' : 'text-white'}">Dia ${Number(client.dueDay || 10)} (${dueInfo.dueDateBR})</strong>
+                </div>
+              </div>
+
+              <!-- SERVIÇOS INCLUSOS -->
+              <div class="space-y-1">
+                <span class="text-[11px] text-slate-400 block">Serviços inclusos no plano:</span>
+                <div class="flex flex-wrap gap-1.5">
+                  ${servicesTagsHtml}
+                </div>
+              </div>
+
+              ${client.lastRenewedAt ? `
+                <p class="text-[11px] text-slate-400 font-mono-num">Última renovação registrada: <span class="text-slate-200">${formatDateBR(client.lastRenewedAt)}</span></p>
+              ` : ''}
+
+              ${client.notes ? `
+                <p class="text-xs text-slate-300 bg-[#080C14] border border-slate-800/80 rounded-lg px-2.5 py-1.5">
+                  📝 ${escapeHtml(client.notes)}
+                </p>
+              ` : ''}
+            </div>
+
+            <!-- BOTÕES DE AÇÃO: RENOVAR MENSAL, CHAMAR NO WHATSAPP, EXCLUIR -->
+            <div class="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="renewClientPlanCuts('${escapeAttr(client.id)}')" class="btn-accent px-3 py-1.5 rounded-xl text-xs">
+                  🔄 Renovar Mensal
+                </button>
+                ${waLink ? `
+                  <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                    💬 Chamar no WhatsApp
+                  </a>
+                ` : `
+                  <span class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 text-xs">Sem WhatsApp</span>
+                `}
+                <button type="button" onclick="openScheduleWithClient('${escapeAttr(client.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
+                  📅 Agendar
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editClientRecord('${escapeAttr(client.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
+                  ✎ Editar
+                </button>
+                <button type="button" onclick="deleteClientRecord('${escapeAttr(client.id)}')" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 font-semibold">
+                  🗑️ Excluir
+                </button>
               </div>
             </div>
           </div>
@@ -3212,6 +3676,7 @@
 
       renderPDVTab();
       if (currentTab === 'clientes') renderClientsTab();
+      if (currentTab === 'mensalistas') renderMensalistasTab();
       if (currentTab === 'admin') renderAdminDashboard();
       showToast(matchedClient && totals.planCutWillBeUsed ? `1 corte descontado de ${matchedClient.name}` : 'Comanda finalizada');
     }
@@ -4018,7 +4483,7 @@
       appState.appointments = [];
       appState.comandas = [];
       appState.sales = [];
-      knownAppointmentIds.clear();
+      knownAppointmentIds = new Set();
       saveState(true, 'Agenda e caixa zerados');
       if (currentTab === 'agendamento') renderAgendamentoTab();
       if (currentTab === 'pdv') renderPDVTab();
@@ -4027,78 +4492,139 @@
     }
 
     function factoryResetSystem() {
-      if (!confirm('Restaurar todas as configurações para o padrão?')) return;
-      localStorage.removeItem(getStorageKey());
+      if (!confirm('Restaurar todas as configurações para o padrão inicial?')) return;
       appState = seedDemo(cloneDefault());
+      if (pendingNewShopName) appState.settings.shopName = pendingNewShopName;
       knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
-      saveState(true, 'Sistema restaurado para o padrão');
+      saveState(true, 'Sistema restaurado');
       applyThemeAndBrand();
       renderSettingsForm();
+      switchTab('inicio');
       showToast('Sistema restaurado');
     }
+
+    // CONEXÃO FIRESTORE EM TEMPO REAL POR BARBEARIA (AUTH)
+    async function initShopFirestoreSync(user) {
+      currentShopUid = user.uid;
+      firestoreDocRef = doc(db, 'barbearias', user.uid);
+      setupBroadcastChannel();
+
+      const emailLabel = document.getElementById('cfgAccountEmailLabel');
+      if (emailLabel) emailLabel.textContent = user.email || user.uid;
+
+      document.getElementById('centralDateFilter').value = getTodayStr();
+      setSyncStatus('saving');
+
+      try {
+        const snap = await getDoc(firestoreDocRef);
+        if (snap.exists() && snap.data()?.state) {
+          appState = normalizeState(snap.data().state);
+          localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+        } else {
+          const initial = seedDemo(cloneDefault());
+          if (pendingNewShopName) {
+            initial.settings.shopName = pendingNewShopName;
+          }
+          appState = initial;
+          await setDoc(firestoreDocRef, {
+            ownerEmail: user.email || '',
+            state: sanitizeForFirestore(appState),
+            atualizadoEm: serverTimestamp()
+          });
+          localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+        }
+      } catch (err) {
+        console.error('❌ Erro ao carregar dados iniciais do Firestore:', err);
+        appState = loadState();
+        setSyncStatus('error');
+      }
+
+      pendingNewShopName = '';
+      knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
+      applyThemeAndBrand();
+      updateClientBookingLinkUI();
+      toggleClientPlanFields();
+      switchTab('inicio');
+
+      if (!clockIntervalStarted) {
+        clockIntervalStarted = true;
+        setInterval(updateSyncClock, 1000);
+      }
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+      }
+
+      unsubscribeSnapshot = onSnapshot(firestoreDocRef, (snapshot) => {
+        if (!snapshot.exists()) return;
+        const data = snapshot.data();
+        if (!data || !data.state) return;
+
+        isApplyingRemoteSnapshot = true;
+        try {
+          const incomingState = normalizeState(data.state);
+          localStorage.setItem(getStorageKey(), JSON.stringify(incomingState));
+
+          if (!snapshot.metadata.hasPendingWrites) {
+            handleRealtimeUpdate(data.ultimoEvento || '');
+          }
+          setSyncStatus('live');
+        } finally {
+          isApplyingRemoteSnapshot = false;
+        }
+      }, (err) => {
+        console.error('❌ Erro no listener em tempo real do Firestore:', err);
+        setSyncStatus('error');
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      const authGate = document.getElementById('authGateScreen');
+      if (user) {
+        authGate.classList.add('hidden');
+        await initShopFirestoreSync(user);
+      } else {
+        currentShopUid = null;
+        firestoreDocRef = null;
+        setSyncStatus('live');
+        setAuthMode();
+        authGate.classList.remove('hidden');
+      }
+    });
 
     Object.assign(window, {
       setAuthMode,
       handleAuthSubmit,
       logoutShopAccount,
       copyClientBookingLink,
-      updateClientBookingLinkUI,
       switchTab,
-      openQuickWalkInModal,
-      closeQuickWalkInModal,
-      saveQuickWalkIn,
+      goToProductsSubmenu,
       toggleSoundAlert,
-      lockAdminSession,
       verifyPinAccess,
       closePinModal,
-      openNewComandaModal,
-      closeNewComandaModal,
-      handleNewComandaClientChange,
-      createComandaFromModal,
-      renderAgendamentoTab,
-      moveAppointmentToPDV,
-      deleteAppointment,
-      saveClientRecord,
-      cancelEditClient,
-      toggleClientPlanFields,
-      applyPresetPlanToClientForm,
-      renderClientsTab,
-      editClientRecord,
-      deleteClientRecord,
-      renewClientPlanCuts,
-      toggleClientPlanStatus,
-      openScheduleWithClient,
-      fillWalkInFromSavedClient,
-      selectClientInsideComanda,
-      returnComandaToSchedule,
-      closeComandaWithoutSale,
-      updateComandaField,
-      addComandaItemFromSelect,
-      removeComandaItem,
-      finalizeComandaSale,
-      goToProductsSubmenu,
+      lockAdminSession,
       switchConfigSubmenu,
       saveCurrentSubmenu,
       saveService,
-      cancelEditService,
       toggleServiceActive,
       editService,
+      cancelEditService,
       deleteService,
-      saveMonthlyPlan,
-      cancelEditMonthlyPlan,
-      selectAllPlanServices,
       updatePlanServiceLabelStyle,
+      selectAllPlanServices,
+      saveMonthlyPlan,
       editMonthlyPlan,
+      cancelEditMonthlyPlan,
       deleteMonthlyPlan,
-      saveProduct,
-      cancelEditProduct,
       handleProductPhotoUpload,
       clearProductPhotoPreview,
+      saveProduct,
       editProduct,
+      cancelEditProduct,
       deleteProduct,
       renderServiceCommissionsMatrix,
-      applyBarberDefaultToAllServices,
       updateServiceCommissionInput,
+      applyBarberDefaultToAllServices,
       toggleWeekdayPill,
       previewAccentColor,
       handleLogoUpload,
@@ -4110,103 +4636,42 @@
       clearAppointmentsAndSales,
       factoryResetSystem,
       saveBarber,
-      cancelEditBarber,
       toggleBarberActive,
       editBarber,
-      deleteBarber
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      const authGate = document.getElementById('authGateScreen');
-
-      if (!user) {
-        currentShopUid = null;
-        firestoreDocRef = null;
-        if (unsubscribeSnapshot) {
-          unsubscribeSnapshot();
-          unsubscribeSnapshot = null;
-        }
-        setSyncStatus('live');
-        updateClientBookingLinkUI();
-        if (authGate) authGate.classList.remove('hidden');
-        return;
-      }
-
-      currentShopUid = user.uid;
-      firestoreDocRef = doc(db, "barbearias", user.uid);
-      setupBroadcastChannel();
-      setSyncStatus('live');
-      updateClientBookingLinkUI();
-
-      const emailLabel = document.getElementById('cfgAccountEmailLabel');
-      if (emailLabel) emailLabel.textContent = user.email || user.uid;
-
-      try {
-        const snap = await getDoc(firestoreDocRef);
-        if (snap.exists() && snap.data()?.state) {
-          const normalizedRemote = normalizeState(snap.data().state);
-          localStorage.setItem(getStorageKey(), JSON.stringify(normalizedRemote));
-          appState = normalizedRemote;
-          knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
-        } else {
-          const freshState = seedDemo(cloneDefault());
-          if (pendingNewShopName) {
-            freshState.settings.shopName = pendingNewShopName;
-            pendingNewShopName = '';
-          }
-          appState = freshState;
-          knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
-          const cleanFresh = sanitizeForFirestore(appState);
-          localStorage.setItem(getStorageKey(), JSON.stringify(cleanFresh));
-          await setDoc(firestoreDocRef, {
-            ownerEmail: user.email || '',
-            state: cleanFresh,
-            criadoEm: serverTimestamp(),
-            atualizadoEm: serverTimestamp()
-          });
-        }
-      } catch (err) {
-        console.error("Erro ao carregar dados da barbearia no Firestore:", err);
-        setSyncStatus('error');
-        appState = loadState();
-        knownAppointmentIds = new Set(appState.appointments.map(a => a.id));
-      }
-
-      if (unsubscribeSnapshot) unsubscribeSnapshot();
-      unsubscribeSnapshot = onSnapshot(firestoreDocRef, (snapshot) => {
-        if (!snapshot.exists()) return;
-        const remoteData = snapshot.data();
-        if (!remoteData || !remoteData.state) return;
-
-        const normalizedRemote = normalizeState(remoteData.state);
-        const serializedRemote = JSON.stringify(normalizedRemote);
-        const serializedLocal = localStorage.getItem(getStorageKey());
-        if (serializedRemote === serializedLocal) {
-          setSyncStatus('live');
-          return;
-        }
-
-        isApplyingRemoteSnapshot = true;
-        try {
-          localStorage.setItem(getStorageKey(), serializedRemote);
-          setSyncStatus('live');
-          handleRealtimeUpdate(remoteData.ultimoEvento || '');
-        } finally {
-          isApplyingRemoteSnapshot = false;
-        }
-      }, (err) => {
-        console.error("Erro no listener em tempo real:", err);
-        setSyncStatus('error');
-      });
-
-      if (authGate) authGate.classList.add('hidden');
-      applyThemeAndBrand();
-      switchTab('inicio');
-
-      if (!clockIntervalStarted) {
-        clockIntervalStarted = true;
-        setInterval(updateSyncClock, 1000);
-      }
+      cancelEditBarber,
+      deleteBarber,
+      applyPresetPlanToClientForm,
+      toggleClientPlanFields,
+      saveClientRecord,
+      editClientRecord,
+      cancelEditClient,
+      renewClientPlanCuts,
+      toggleClientPlanStatus,
+      deleteClientRecord,
+      openScheduleWithClient,
+      renderClientsTab,
+      openNewMensalistaInClients,
+      renderMensalistasTab,
+      openQuickWalkInModal,
+      closeQuickWalkInModal,
+      fillWalkInFromSavedClient,
+      saveQuickWalkIn,
+      renderAgendamentoTab,
+      deleteAppointment,
+      moveAppointmentToPDV,
+      openNewComandaModal,
+      closeNewComandaModal,
+      handleNewComandaClientChange,
+      createComandaFromModal,
+      selectClientInsideComanda,
+      returnComandaToSchedule,
+      closeComandaWithoutSale,
+      updateComandaField,
+      addComandaItemFromSelect,
+      removeComandaItem,
+      finalizeComandaSale,
+      playReviewAlertSound,
+      triggerBrowserNotificationIfPossible
     });
   </script>
 </body>
