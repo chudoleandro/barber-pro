@@ -248,52 +248,110 @@
     animation: gentleGlow 2.4s ease-in-out infinite;
   }
 
-  /* Animação do Papai Noel pendurado na corda */
-  @keyframes santaSwing {
-    0%, 100% { transform: rotate(-3.5deg); }
-    50% { transform: rotate(3.5deg); }
+  /* Movimento sutil da touca encaixada no canto superior direito */
+  @keyframes cornerHatSway {
+    0%, 100% { transform: rotate(12deg) translateY(0); }
+    50% { transform: rotate(15deg) translateY(-1.5px); }
   }
 
-  @keyframes santaLegs {
-    0%, 100% { transform: rotate(-4deg); }
-    50% { transform: rotate(5deg); }
+  .panel-santa-hat-right {
+    transform-origin: 78% 82%;
+    animation: cornerHatSway 3.4s ease-in-out infinite;
   }
 
-  .santa-hanging-wrap {
-    transform-origin: 50% 0%;
-    animation: santaSwing 3.6s ease-in-out infinite;
+  /* Janelinhas da cidade piscando suavemente */
+  @keyframes windowBlink {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 0.28; }
   }
 
-  .santa-legs-group {
-    transform-origin: 48px 104px;
-    animation: santaLegs 2.4s ease-in-out infinite;
+  .city-win-glow {
+    animation: windowBlink 3.6s ease-in-out infinite;
+  }
+
+  /* Voo do trenó com Papai Noel e rena por cima da cidade */
+  @keyframes sleighFlyOverCity {
+    0% {
+      transform: translate3d(-260px, 34vh, 0) rotate(-3deg);
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.78;
+    }
+    50% {
+      transform: translate3d(50vw, 21vh, 0) rotate(-1deg);
+      opacity: 0.78;
+    }
+    92% {
+      opacity: 0.78;
+    }
+    100% {
+      transform: translate3d(calc(100vw + 280px), 13vh, 0) rotate(-3deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes sleighBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes reindeerStride {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(7deg); }
+  }
+
+  .sleigh-flight-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    animation: sleighFlyOverCity 22s linear infinite;
+    will-change: transform, opacity;
+  }
+
+  .sleigh-bob {
+    animation: sleighBob 2.6s ease-in-out infinite;
+  }
+
+  .reindeer-leg-anim {
+    transform-origin: 205px 54px;
+    animation: reindeerStride 0.9s ease-in-out infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .xmas-sparkle,
     .xmas-lamp,
-    .santa-hanging-wrap,
-    .santa-legs-group {
+    .panel-santa-hat-right,
+    .city-win-glow,
+    .sleigh-flight-track,
+    .sleigh-bob,
+    .reindeer-leg-anim {
       animation: none !important;
+    }
+    .sleigh-flight-track {
+      top: 22%;
+      left: 8%;
+      opacity: 0.45;
     }
   }
 </style>
 </head>
 <body class="flex flex-col min-h-dvh w-full overflow-x-hidden">
 
-  <!-- TELA DE LOGIN MULTI-BARBEARIAS (EDIÇÃO DE NATAL COM PAPAI NOEL PENDURADO) -->
+  <!-- TELA DE LOGIN MULTI-BARBEARIAS (EDIÇÃO DE NATAL: CIDADE ILUMINADA + TRENÓ VOANDO + TOUCA NO CANTO SUPERIOR DIREITO) -->
   <div
     id="authGateScreen"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto overflow-x-hidden"
     style="
       background-color: #060911;
       background-image:
-        radial-gradient(circle at 50% -5%, rgba(251, 191, 36, 0.11), transparent 44%),
+        radial-gradient(circle at 50% -5%, rgba(251, 191, 36, 0.12), transparent 45%),
         radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.08), transparent 40%),
         radial-gradient(circle at 85% 80%, rgba(220, 38, 38, 0.09), transparent 42%);
     "
   >
-    <!-- Partículas luminosas discretas -->
+    <!-- Camada de fundo: partículas + trenó voando + cidade iluminada -->
     <div aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
       <span class="xmas-sparkle w-1 h-1 bg-amber-200/80" style="left: 11%; animation-duration: 13s; animation-delay: 0s;"></span>
       <span class="xmas-sparkle w-1.5 h-1.5 bg-white/60" style="left: 24%; animation-duration: 16s; animation-delay: 3s;"></span>
@@ -301,92 +359,225 @@
       <span class="xmas-sparkle w-1 h-1 bg-emerald-200/60" style="left: 56%; animation-duration: 15s; animation-delay: 2s;"></span>
       <span class="xmas-sparkle w-1.5 h-1.5 bg-white/60" style="left: 72%; animation-duration: 12.5s; animation-delay: 4.5s;"></span>
       <span class="xmas-sparkle w-1 h-1 bg-amber-200/75" style="left: 86%; animation-duration: 15.5s; animation-delay: 1.5s;"></span>
-    </div>
 
-    <!-- Wrapper relativo para permitir o Papai Noel pendurado para fora da borda do card -->
-    <div class="relative z-10 max-w-md w-full my-auto">
+      <!-- Trenó com Papai Noel e Rena voando por cima da cidade -->
+      <div class="sleigh-flight-track w-52 sm:w-64 z-10">
+        <div class="sleigh-bob">
+          <svg viewBox="0 0 260 95" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-[0_6px_18px_rgba(251,191,36,0.18)]">
+            <defs>
+              <linearGradient id="sleighBodyGrad" x1="20" y1="45" x2="115" y2="75" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#DC2626" />
+                <stop offset="1" stop-color="#7F1D1D" />
+              </linearGradient>
+              <linearGradient id="runnerGrad" x1="15" y1="76" x2="125" y2="76" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FBBF24" />
+                <stop offset="1" stop-color="#D97706" />
+              </linearGradient>
+            </defs>
 
-      <!-- PAPAI NOEL PENDURADO NA CORDA (Canto Superior Direito do Card) -->
-      <div
-        aria-hidden="true"
-        class="santa-hanging-wrap absolute -top-2 -right-2 sm:-right-6 z-30 w-24 sm:w-28 pointer-events-none select-none drop-shadow-[0_12px_18px_rgba(0,0,0,0.65)]"
-      >
-        <svg viewBox="0 0 96 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="8" cy="64" r="1.6" fill="#FBBF24" opacity="0.65" />
+            <circle cx="18" cy="57" r="1.2" fill="#FDE68A" opacity="0.55" />
+            <circle cx="24" cy="70" r="1.4" fill="#FBBF24" opacity="0.5" />
+
+            <path d="M108 56L194 42" stroke="#FDE68A" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.85" />
+
+            <path
+              d="M22 77H112C119 77 124 72 125 65"
+              stroke="url(#runnerGrad)"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line x1="42" y1="68" x2="42" y2="77" stroke="#FBBF24" stroke-width="2.2" />
+            <line x1="94" y1="68" x2="94" y2="77" stroke="#FBBF24" stroke-width="2.2" />
+
+            <path
+              d="M28 46H44L52 56H114C113 64 106 69 97 69H42C33 69 28 62 28 46Z"
+              fill="url(#sleighBodyGrad)"
+              stroke="#FBBF24"
+              stroke-opacity="0.45"
+              stroke-width="1.2"
+            />
+
+            <path d="M48 56C47 45 55 39 64 41C72 42 75 49 74 56H48Z" fill="#B45309" />
+            <rect x="74" y="47" width="11" height="9" rx="1.5" fill="#10B981" />
+            <line x1="79.5" y1="47" x2="79.5" y2="56" stroke="#FBBF24" stroke-width="1.5" />
+
+            <g>
+              <rect x="85" y="38" width="19" height="18" rx="7" fill="#EF4444" />
+              <rect x="85" y="48" width="19" height="3" fill="#0F172A" />
+              <rect x="92" y="47" width="5" height="5" rx="1" stroke="#FBBF24" stroke-width="1.2" fill="none" />
+              <path d="M101 43L114 41" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="115" cy="41" r="2.3" fill="#F8FAFC" />
+              <circle cx="94" cy="31" r="6.5" fill="#FDBA74" />
+              <path d="M88.5 32C88.5 37 91 40 94.5 40C98 40 100 37 100 32C97.5 33.5 91.5 33.5 88.5 32Z" fill="#F8FAFC" />
+              <path d="M87.5 28C89 19 98 16 105 21C101 24 101 26 101 28H87.5Z" fill="#EF4444" />
+              <rect x="87" y="26.5" width="14.5" height="3" rx="1.5" fill="#F8FAFC" />
+              <circle cx="106" cy="21" r="2.3" fill="#F8FAFC" />
+            </g>
+
+            <g class="reindeer-leg-anim">
+              <path d="M196 55L188 67" stroke="#92400E" stroke-width="3" stroke-linecap="round" />
+              <path d="M204 55L199 68" stroke="#78350F" stroke-width="3" stroke-linecap="round" />
+              <path d="M214 53L224 63" stroke="#92400E" stroke-width="3" stroke-linecap="round" />
+              <path d="M219 52L231 59" stroke="#78350F" stroke-width="3" stroke-linecap="round" />
+            </g>
+
+            <ellipse cx="207" cy="49" rx="15" ry="8.5" transform="rotate(-8 207 49)" fill="#B45309" />
+            <circle cx="192" cy="47" r="2.6" fill="#F8FAFC" />
+            <path d="M219 46L228 34" stroke="#B45309" stroke-width="6.5" stroke-linecap="round" />
+            <ellipse cx="231" cy="32" rx="6.5" ry="4.5" transform="rotate(-14 231 32)" fill="#B45309" />
+            <circle cx="237" cy="31" r="2.2" fill="#EF4444" />
+            <path d="M227 28L224 19M224 23L220 21M225 21L227 17" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M231 27L232 18M232 22L236 20" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Horizonte de cidade noturna iluminada na base -->
+      <div class="absolute inset-x-0 bottom-0 h-44 sm:h-56 z-0">
+        <div
+          class="absolute inset-x-0 bottom-0 h-full opacity-55"
+          style="background: linear-gradient(to top, rgba(251, 191, 36, 0.09) 0%, rgba(15, 23, 42, 0.25) 45%, transparent 100%);"
+        ></div>
+
+        <svg
+          viewBox="0 0 1440 260"
+          preserveAspectRatio="none"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-full h-full block"
+        >
           <defs>
-            <linearGradient id="santaCoat" x1="26" y1="62" x2="70" y2="112" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#EF4444" />
-              <stop offset="1" stop-color="#991B1B" />
+            <linearGradient id="bldgBack" x1="0" y1="40" x2="0" y2="260" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#0C1424" stop-opacity="0.92" />
+              <stop offset="1" stop-color="#060911" stop-opacity="0.99" />
             </linearGradient>
-            <linearGradient id="santaHat" x1="34" y1="30" x2="66" y2="54" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#EF4444" />
-              <stop offset="1" stop-color="#B91C1C" />
+            <linearGradient id="bldgFront" x1="0" y1="80" x2="0" y2="260" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#09101D" stop-opacity="0.96" />
+              <stop offset="1" stop-color="#05080F" stop-opacity="1" />
             </linearGradient>
           </defs>
 
-          <!-- Argola dourada presa na borda do card -->
-          <circle cx="48" cy="7" r="4" stroke="#FBBF24" stroke-width="2.2" fill="#0F172A" />
+          <rect x="35" y="92" width="76" height="168" fill="url(#bldgBack)" />
+          <rect x="145" y="64" width="92" height="196" fill="url(#bldgBack)" />
+          <line x1="191" y1="42" x2="191" y2="64" stroke="#475569" stroke-width="1.5" />
+          <circle cx="191" cy="40" r="2" fill="#FBBF24" opacity="0.7" />
 
-          <!-- Corda -->
-          <line x1="48" y1="11" x2="48" y2="58" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round" />
-          <line x1="48" y1="11" x2="48" y2="58" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
+          <rect x="285" y="108" width="84" height="152" fill="url(#bldgBack)" />
+          <rect x="425" y="54" width="104" height="206" fill="url(#bldgBack)" />
+          <rect x="580" y="86" width="88" height="174" fill="url(#bldgBack)" />
+          <rect x="740" y="70" width="96" height="190" fill="url(#bldgBack)" />
+          <rect x="895" y="96" width="82" height="164" fill="url(#bldgBack)" />
+          <rect x="1030" y="58" width="108" height="202" fill="url(#bldgBack)" />
+          <line x1="1084" y1="36" x2="1084" y2="58" stroke="#475569" stroke-width="1.5" />
+          <circle cx="1084" cy="34" r="2" fill="#EF4444" opacity="0.75" />
 
-          <!-- Perninhas balançando -->
-          <g class="santa-legs-group">
-            <!-- Perna esquerda -->
-            <rect x="34" y="102" width="11" height="22" rx="5" fill="#B91C1C" />
-            <rect x="33" y="119" width="13" height="5" rx="2.5" fill="#F8FAFC" />
-            <path d="M31 124H46V131C46 133.2 44.2 135 42 135H30C28.3 135 27 133.7 27 132C27 128 29 124 31 124Z" fill="#0F172A" />
+          <rect x="1195" y="88" width="88" height="172" fill="url(#bldgBack)" />
+          <rect x="1325" y="104" width="82" height="156" fill="url(#bldgBack)" />
 
-            <!-- Perna direita -->
-            <rect x="51" y="102" width="11" height="22" rx="5" fill="#991B1B" />
-            <rect x="50" y="119" width="13" height="5" rx="2.5" fill="#F8FAFC" />
-            <path d="M50 124H65C67 124 69 128 69 132C69 133.7 67.7 135 66 135H54C51.8 135 50 133.2 50 131V124Z" fill="#0F172A" />
+          <rect x="0" y="132" width="86" height="128" fill="url(#bldgFront)" />
+          <rect x="92" y="114" width="74" height="146" fill="url(#bldgFront)" />
+          <rect x="212" y="124" width="88" height="136" fill="url(#bldgFront)" />
+          <rect x="348" y="98" width="94" height="162" fill="url(#bldgFront)" />
+          <rect x="504" y="120" width="86" height="140" fill="url(#bldgFront)" />
+          <rect x="646" y="102" width="102" height="158" fill="url(#bldgFront)" />
+          <rect x="812" y="118" width="90" height="142" fill="url(#bldgFront)" />
+          <rect x="962" y="106" width="86" height="154" fill="url(#bldgFront)" />
+          <rect x="1118" y="122" width="92" height="138" fill="url(#bldgFront)" />
+          <rect x="1264" y="112" width="96" height="148" fill="url(#bldgFront)" />
+          <rect x="1366" y="134" width="74" height="126" fill="url(#bldgFront)" />
+
+          <g fill="#FBBF24">
+            <rect x="18" y="148" width="5" height="7" rx="1" opacity="0.75" />
+            <rect x="32" y="148" width="5" height="7" rx="1" opacity="0.45" />
+            <rect x="18" y="166" width="5" height="7" rx="1" opacity="0.5" />
+            <rect x="46" y="166" width="5" height="7" rx="1" opacity="0.8" class="city-win-glow" />
+
+            <rect x="164" y="84" width="5" height="7" rx="1" opacity="0.7" />
+            <rect x="178" y="84" width="5" height="7" rx="1" opacity="0.85" class="city-win-glow" style="animation-delay: 0.7s;" />
+            <rect x="206" y="102" width="5" height="7" rx="1" opacity="0.65" />
+            <rect x="164" y="120" width="5" height="7" rx="1" opacity="0.55" />
+
+            <rect x="368" y="118" width="5" height="7" rx="1" opacity="0.8" />
+            <rect x="382" y="118" width="5" height="7" rx="1" opacity="0.5" />
+            <rect x="410" y="136" width="5" height="7" rx="1" opacity="0.75" class="city-win-glow" style="animation-delay: 1.4s;" />
+            <rect x="368" y="154" width="5" height="7" rx="1" opacity="0.65" />
+
+            <rect x="452" y="76" width="6" height="7" rx="1" opacity="0.7" />
+            <rect x="470" y="76" width="6" height="7" rx="1" opacity="0.85" />
+            <rect x="488" y="94" width="6" height="7" rx="1" opacity="0.55" />
+
+            <rect x="668" y="122" width="5" height="7" rx="1" opacity="0.8" />
+            <rect x="684" y="122" width="5" height="7" rx="1" opacity="0.6" />
+            <rect x="716" y="140" width="5" height="7" rx="1" opacity="0.75" class="city-win-glow" style="animation-delay: 0.4s;" />
+            <rect x="668" y="158" width="5" height="7" rx="1" opacity="0.5" />
+
+            <rect x="832" y="138" width="5" height="7" rx="1" opacity="0.75" />
+            <rect x="848" y="138" width="5" height="7" rx="1" opacity="0.45" />
+            <rect x="864" y="156" width="5" height="7" rx="1" opacity="0.8" />
+
+            <rect x="1052" y="82" width="6" height="7" rx="1" opacity="0.7" />
+            <rect x="1070" y="82" width="6" height="7" rx="1" opacity="0.85" class="city-win-glow" style="animation-delay: 1.9s;" />
+            <rect x="1088" y="100" width="6" height="7" rx="1" opacity="0.6" />
+            <rect x="1052" y="118" width="6" height="7" rx="1" opacity="0.75" />
+
+            <rect x="1286" y="132" width="5" height="7" rx="1" opacity="0.75" />
+            <rect x="1302" y="132" width="5" height="7" rx="1" opacity="0.5" />
+            <rect x="1318" y="150" width="5" height="7" rx="1" opacity="0.8" class="city-win-glow" style="animation-delay: 1.1s;" />
           </g>
 
-          <!-- Corpo / Casaco -->
-          <rect x="28" y="64" width="40" height="42" rx="18" fill="url(#santaCoat)" />
-          <!-- Faixa branca central -->
-          <rect x="44.5" y="66" width="7" height="38" rx="3" fill="#F8FAFC" />
-          <!-- Cinto preto e fivela dourada -->
-          <rect x="28" y="88" width="40" height="6.5" rx="2" fill="#0F172A" />
-          <rect x="42" y="86.5" width="12" height="9.5" rx="2" stroke="#FBBF24" stroke-width="2.2" fill="#1E293B" />
+          <g fill="#67E8F9">
+            <rect x="192" y="102" width="5" height="7" rx="1" opacity="0.45" />
+            <rect x="396" y="136" width="5" height="7" rx="1" opacity="0.4" />
+            <rect x="700" y="122" width="5" height="7" rx="1" opacity="0.45" />
+            <rect x="1142" y="142" width="5" height="7" rx="1" opacity="0.4" />
+          </g>
 
-          <!-- Braços erguidos segurando a corda -->
-          <path d="M31 72C22 64 25 46 43 44" stroke="#DC2626" stroke-width="10" stroke-linecap="round" />
-          <path d="M65 72C74 64 71 46 53 44" stroke="#B91C1C" stroke-width="10" stroke-linecap="round" />
-          <!-- Punhos brancos -->
-          <circle cx="41" cy="44" r="4.5" fill="#F8FAFC" />
-          <circle cx="55" cy="44" r="4.5" fill="#F8FAFC" />
-          <!-- Luvas -->
-          <circle cx="46" cy="43" r="4.5" fill="#1E293B" />
-          <circle cx="50" cy="46" r="4.5" fill="#0F172A" />
+          <rect x="0" y="246" width="1440" height="14" fill="#04070D" />
+        </svg>
+      </div>
+    </div>
 
-          <!-- Cabeça / Rosto -->
-          <circle cx="48" cy="56" r="12" fill="#FDBA74" />
-          <!-- Olhos simpáticos -->
-          <circle cx="44" cy="54" r="1.4" fill="#0F172A" />
-          <circle cx="52" cy="54" r="1.4" fill="#0F172A" />
-          <!-- Nariz -->
-          <circle cx="48" cy="57" r="2.2" fill="#F87171" />
+    <!-- WRAPPER DO PAINEL DE LOGIN COM TOUCA MAIOR E ENCAIXADA NO CANTO SUPERIOR DIREITO -->
+    <div class="relative z-20 max-w-md w-full my-auto pt-3 pr-1">
 
-          <!-- Barba fofa -->
+      <!-- Touca de Papai Noel no canto superior direito -->
+      <div
+        aria-hidden="true"
+        class="panel-santa-hat-right absolute -top-4 -right-4 sm:-top-5 sm:-right-6 z-30 w-20 sm:w-24 pointer-events-none select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.72)]"
+      >
+        <svg viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+          <defs>
+            <linearGradient id="rightCornerHatGrad" x1="18" y1="48" x2="78" y2="14" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#EF4444" />
+              <stop offset="0.6" stop-color="#B91C1C" />
+              <stop offset="1" stop-color="#7F1D1D" />
+            </linearGradient>
+          </defs>
+
+          <!-- Corpo vermelho da touca inclinado para a direita/cima -->
           <path
-            d="M35 57C35 66 40 74 48 74C56 74 61 66 61 57C58 60 53 61 48 61C43 61 38 60 35 57Z"
-            fill="#F8FAFC"
+            d="M20 49C27 19 53 8 80 18C71 27 72 39 75 49H20Z"
+            fill="url(#rightCornerHatGrad)"
+            stroke="#FBBF24"
+            stroke-opacity="0.32"
+            stroke-width="1.1"
           />
-          <!-- Bigode -->
-          <path d="M41 59.5C43.5 58 46.5 58.5 48 60C49.5 58.5 52.5 58 55 59.5" stroke="#E2E8F0" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Sombra suave na dobra da touca -->
+          <path d="M33 48C40 28 57 20 73 24C72 32 73 40 75 48H33Z" fill="#000000" fill-opacity="0.18" />
 
-          <!-- Gorro -->
-          <path d="M36 49C37 37 49 31 61 36C57 41 58 46 60 49H36Z" fill="url(#santaHat)" />
-          <rect x="34.5" y="46.5" width="27" height="5" rx="2.5" fill="#F8FAFC" />
-          <circle cx="62" cy="36" r="3.6" fill="#F8FAFC" />
+          <!-- Pompom branco -->
+          <circle cx="83.5" cy="19.5" r="7.2" fill="#F8FAFC" />
+          <circle cx="81.5" cy="17.5" r="2.5" fill="#FFFFFF" />
+
+          <!-- Barra felpuda branca encaixada na quina -->
+          <rect x="16" y="45.5" width="63" height="12" rx="6" fill="#F8FAFC" />
+          <line x1="22" y1="51.5" x2="73" y2="51.5" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round" opacity="0.7" />
         </svg>
       </div>
 
-      <!-- CARD DE LOGIN -->
+      <!-- CARD CENTRAL DE LOGIN -->
       <div class="xmas-pro-card w-full overflow-hidden">
-        <!-- Barra superior -->
         <div class="px-6 sm:px-7 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/80 bg-white/[0.015]">
           <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-wide uppercase text-amber-300/95">
             <svg aria-hidden="true" class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -395,8 +586,8 @@
             <span>Edição de Natal</span>
           </span>
 
-          <!-- Mini lâmpadas minimalistas (afastadas da direita para não bater na corda) -->
-          <div aria-hidden="true" class="flex items-center gap-2 mr-14 sm:mr-16">
+          <!-- Luzinhas afastadas da direita para não encostar na touca -->
+          <div aria-hidden="true" class="flex items-center gap-2 mr-12 sm:mr-14">
             <span class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.8)] xmas-lamp" style="animation-delay: 0s;"></span>
             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)] xmas-lamp" style="animation-delay: 0.6s;"></span>
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)] xmas-lamp" style="animation-delay: 1.2s;"></span>
@@ -406,7 +597,6 @@
         <div aria-hidden="true" class="xmas-wire"></div>
 
         <div class="p-6 sm:p-7 space-y-6">
-          <!-- Cabeçalho da marca -->
           <div class="text-center space-y-2.5">
             <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-900/95 border border-amber-400/40 flex items-center justify-center overflow-hidden shadow-lg shadow-black/50 ring-1 ring-white/5">
               <img
@@ -426,7 +616,6 @@
             </div>
           </div>
 
-          <!-- Formulário -->
           <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
             <div>
               <label for="authEmailInput" class="block text-xs font-medium text-slate-300 mb-1.5">
@@ -476,7 +665,6 @@
             </button>
           </form>
 
-          <!-- Rodapé corporativo discreto -->
           <div class="pt-3.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
             <span>Feliz Natal e ótimo ano novo.</span>
             <span class="font-mono-num text-[10px] text-slate-500">MULTI-SHOP</span>
