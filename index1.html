@@ -181,6 +181,12 @@
   </header>
 
   <div id="top" class="max-w-xl mx-auto px-4 pt-6 space-y-6">
+    <!-- Aviso de Diagnóstico de Conexão / Parâmetro ?shop= -->
+    <section id="shopDiagnosticBanner" class="hidden card-surface p-3.5 border-amber-400/40 bg-[#242217] text-xs text-amber-200 space-y-1 fade-in">
+      <div class="font-extrabold text-amber-300">Aviso sobre os dados da barbearia</div>
+      <div id="shopDiagnosticMessage" class="text-zinc-200 leading-relaxed"></div>
+    </section>
+
     <!-- Faixa de Identificação do Cliente Ativo -->
     <section id="activeClientBar" class="card-surface p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="min-w-0">
@@ -646,6 +652,19 @@
     let deferredInstallPrompt = null;
     let sharedAudioContext = null;
     let pendingAlertSound = false;
+
+    function setShopDiagnostic(message) {
+      const banner = document.getElementById('shopDiagnosticBanner');
+      const msgEl = document.getElementById('shopDiagnosticMessage');
+      if (!banner || !msgEl) return;
+      if (!message) {
+        banner.classList.add('hidden');
+        msgEl.textContent = '';
+        return;
+      }
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+    }
 
     function onlyDigits(val) {
       return String(val || '').replace(/\D/g, '');
@@ -2123,17 +2142,31 @@
       }
 
       try {
+        if (!shopUidParam) {
+          console.warn('Parâmetro ?shop= ausente na URL.');
+          setShopDiagnostic('O link foi aberto sem o parâmetro ?shop= na URL. Gere o link de agendamento no sistema principal.');
+          showToast('Link sem código da barbearia (?shop=).', 'error');
+        }
+
         const snap = await getDoc(firestoreDocRef);
         if (snap.exists()) {
+          setShopDiagnostic('');
           const rawData = snap.data();
           applyRemoteState(rawData?.state || rawData, rawData);
+        } else {
+          console.warn('Documento não encontrado no Firestore:', docPathParts.join('/'));
+          setShopDiagnostic(`A barbearia (${shopUidParam || 'padrão'}) ainda não foi encontrada no Firestore. Verifique se o ID do link coincide exatamente com o documento em "barbearias" e se o sistema principal já salvou as configurações.`);
+          showToast('Barbearia não encontrada no Firestore.', 'error');
         }
       } catch (err) {
         console.error('Erro ao carregar dados iniciais do Firestore:', err);
+        setShopDiagnostic('Não foi possível ler as configurações da barbearia no Firestore. Verifique as regras de segurança (Firestore Rules) para leitura do documento da barbearia.');
+        showToast('Erro ao carregar configurações da barbearia.', 'error');
       }
 
       onSnapshot(firestoreDocRef, (snapshot) => {
         if (!snapshot.exists()) return;
+        setShopDiagnostic('');
         const data = snapshot.data();
         const payload = data?.state || data;
         if (!payload) return;
