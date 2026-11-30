@@ -961,8 +961,11 @@
                 <input type="text" id="cliPlanNameInput" placeholder="Ex: Plano Corte Mensal" class="input-field" />
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Dia Venc.</label>
-                <input type="number" id="cliDueDayInput" min="1" max="31" value="10" class="input-field font-mono-num" />
+                <label class="block text-[11px] text-slate-400 mb-1">Vencimento (Automático)</label>
+                <div id="cliAutoDuePreview" class="input-field font-mono-num text-xs text-accent bg-[#080C14]/80 flex items-center justify-between">
+                  <span>--/--/----</span>
+                  <span class="text-[10px] text-slate-400">Calendário</span>
+                </div>
               </div>
               <div>
                 <label class="block text-[11px] text-slate-400 mb-1">Valor Mensal (R$)</label>
@@ -2058,20 +2061,47 @@
       };
     }
 
-    function getNextCycleDueDateIso(dueDayInput, baseDate = new Date()) {
-      const dueDay = Math.min(31, Math.max(1, parseInt(dueDayInput, 10) || 10));
-      const base = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-      const daysInCur = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
-      const curCandidate = new Date(base.getFullYear(), base.getMonth(), Math.min(dueDay, daysInCur));
+    function toLocalIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
-      let target;
-      if ((curCandidate.getTime() - base.getTime()) / 86400000 > 5) {
-        target = curCandidate;
-      } else {
+    function computeCalendarDueDateIso(baseDate = new Date(), monthsToAdd = 1) {
+      const base = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const targetYear = base.getFullYear();
+      const targetMonth = base.getMonth() + monthsToAdd;
+      const daysInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const targetDay = Math.min(base.getDate(), daysInTargetMonth);
+      const due = new Date(targetYear, targetMonth, targetDay);
+      return toLocalIsoDate(due);
+    }
+
+    function getNextCycleDueDateIso(dueDayInput = null, baseDate = new Date()) {
+      if (dueDayInput !== null && dueDayInput !== undefined && dueDayInput !== '') {
+        const dueDay = Math.min(31, Math.max(1, parseInt(dueDayInput, 10) || baseDate.getDate()));
+        const base = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
         const daysInNext = new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate();
-        target = new Date(base.getFullYear(), base.getMonth() + 1, Math.min(dueDay, daysInNext));
+        const target = new Date(base.getFullYear(), base.getMonth() + 1, Math.min(dueDay, daysInNext));
+        return toLocalIsoDate(target);
       }
-      return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
+      return computeCalendarDueDateIso(baseDate, 1);
+    }
+
+    function updateClientAutoDuePreview(explicitIsoDate = '') {
+      const previewEl = document.getElementById('cliAutoDuePreview');
+      if (!previewEl) return;
+      const planType = document.getElementById('cliPlanTypeSelect')?.value || 'monthly';
+      if (planType !== 'monthly') {
+        previewEl.innerHTML = `<span class="text-slate-500">Sem plano</span><span class="text-[10px] text-slate-500">-</span>`;
+        return;
+      }
+      const iso = explicitIsoDate && /^\d{4}-\d{2}-\d{2}$/.test(explicitIsoDate)
+        ? explicitIsoDate
+        : computeCalendarDueDateIso(new Date(), 1);
+      const dayNum = Number(iso.split('-')[2] || 10);
+      previewEl.innerHTML = `<span>${formatDateBR(iso)}</span><span class="text-[10px] text-slate-400">Dia ${dayNum}</span>`;
     }
 
     function loadState() {
@@ -2720,9 +2750,11 @@
         box.classList.remove('hidden');
         populatePresetPlansSelect(document.getElementById('cliPresetPlanSelect')?.value || '');
         if (statusSel.value === 'none') statusSel.value = 'active';
+        updateClientAutoDuePreview();
       } else {
         box.classList.add('hidden');
         statusSel.value = 'none';
+        updateClientAutoDuePreview('');
       }
     }
 
@@ -2738,17 +2770,39 @@
       const planPrice = planType === 'monthly' ? Math.max(0, parseFloat(document.getElementById('cliPlanPriceInput').value) || 0) : 0;
       const cutsTotal = planType === 'monthly' ? Math.max(0, parseInt(document.getElementById('cliCutsTotalInput').value, 10) || 0) : 0;
       const cutsRemaining = planType === 'monthly' ? Math.max(0, parseInt(document.getElementById('cliCutsRemainingInput').value, 10) || 0) : 0;
-      const dueDay = planType === 'monthly' ? Math.min(31, Math.max(1, parseInt(document.getElementById('cliDueDayInput').value, 10) || 10)) : 10;
       const notes = document.getElementById('cliNotesInput').value.trim();
+
+      const autoNextDueDate = planType === 'monthly' ? computeCalendarDueDateIso(new Date(), 1) : '';
+      const autoDueDay = planType === 'monthly' ? Number(autoNextDueDate.split('-')[2]) : 10;
 
       if (!Array.isArray(appState.clients)) appState.clients = [];
 
       if (id) {
         const cli = appState.clients.find(c => c.id === id);
         if (cli) {
-          const dueDayChanged = Number(cli.dueDay) !== dueDay;
-          Object.assign(cli, { name, phone, planType, planStatus, planId, planName, planPrice, cutsTotal, cutsRemaining, dueDay, notes });
-          if (planType === 'monthly' && (dueDayChanged || !cli.nextDueDate)) {
+          const wasMonthly = cli.planType === 'monthly';
+          const resolvedDueDate = planType === 'monthly'
+            ? (wasMonthly && cli.nextDueDate ? cli.nextDueDate : autoNextDueDate)
+            : '';
+          const resolvedDueDay = planType === 'monthly'
+            ? (resolvedDueDate ? Number(resolvedDueDate.split('-')[2]) : autoDueDay)
+            : 10;
+
+          Object.assign(cli, {
+            name,
+            phone,
+            planType,
+            planStatus,
+            planId,
+            planName,
+            planPrice,
+            cutsTotal,
+            cutsRemaining,
+            dueDay: resolvedDueDay,
+            nextDueDate: resolvedDueDate,
+            notes
+          });
+          if (planType !== 'monthly') {
             delete cli.nextDueDate;
           }
         }
@@ -2764,7 +2818,8 @@
           planPrice,
           cutsTotal,
           cutsRemaining,
-          dueDay,
+          dueDay: autoDueDay,
+          nextDueDate: autoNextDueDate,
           notes
         });
       }
@@ -2773,7 +2828,7 @@
       cancelEditClient();
       renderClientsTab();
       if (currentTab === 'mensalistas') renderMensalistasTab();
-      showToast('Cliente salvo');
+      showToast(planType === 'monthly' ? `Cliente salvo • Vencimento automático: ${formatDateBR(autoNextDueDate)}` : 'Cliente salvo');
     }
 
     function editClientRecord(id) {
@@ -2793,7 +2848,8 @@
       document.getElementById('cliPlanPriceInput').value = cli.planPrice || '';
       document.getElementById('cliCutsTotalInput').value = cli.cutsTotal ?? 4;
       document.getElementById('cliCutsRemainingInput').value = cli.cutsRemaining ?? (cli.cutsTotal ?? 4);
-      document.getElementById('cliDueDayInput').value = cli.dueDay || 10;
+      const existingDueIso = cli.nextDueDate || (cli.planType === 'monthly' ? getNextDueDateInfo(cli).dueDateIso : '');
+      updateClientAutoDuePreview(existingDueIso);
       document.getElementById('cliNotesInput').value = cli.notes || '';
 
       document.getElementById('cliFormTitle').textContent = 'Editar Cliente / Plano Mensal';
@@ -2814,7 +2870,7 @@
       document.getElementById('cliPlanPriceInput').value = '';
       document.getElementById('cliCutsTotalInput').value = '4';
       document.getElementById('cliCutsRemainingInput').value = '4';
-      document.getElementById('cliDueDayInput').value = '10';
+      updateClientAutoDuePreview('');
       document.getElementById('cliNotesInput').value = '';
 
       document.getElementById('cliFormTitle').textContent = 'Cadastrar Cliente / Plano Mensal';
@@ -2827,12 +2883,14 @@
       if (!cli) return;
       const linkedPlan = (appState.monthlyPlans || []).find(p => p.id === cli.planId || p.name === cli.planName);
       const total = Number(cli.cutsTotal || (linkedPlan ? linkedPlan.cutsPerMonth : 4) || 4);
+      const nextDueIso = computeCalendarDueDateIso(new Date(), 1);
       cli.planType = 'monthly';
       cli.planStatus = 'active';
       cli.cutsTotal = total;
       cli.cutsRemaining = total;
       cli.lastRenewedAt = getTodayStr();
-      cli.nextDueDate = getNextCycleDueDateIso(cli.dueDay || 10);
+      cli.nextDueDate = nextDueIso;
+      cli.dueDay = Number(nextDueIso.split('-')[2]);
 
       saveState(true, `Mensalidade renovada: ${cli.name} (${total}/${total} cortes)`);
       renderClientsTab();
